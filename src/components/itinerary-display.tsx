@@ -49,7 +49,7 @@ export function ItineraryDisplay({ itinerary, onReset }: ItineraryDisplayProps) 
     <div className="animate-in fade-in-50 duration-500">
       <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-headline text-4xl font-bold md:text-5xl">
+          <h1 className="text-4xl font-bold md:text-5xl">
             Your Trip to {itinerary.formData.destination}
           </h1>
           <p className="mt-2 text-lg text-muted-foreground">
@@ -70,7 +70,7 @@ export function ItineraryDisplay({ itinerary, onReset }: ItineraryDisplayProps) 
         <div className="lg:col-span-2">
           <Card className="overflow-hidden">
             <CardHeader>
-              <CardTitle className="font-headline text-3xl">
+              <CardTitle className="text-3xl">
                 Your Personalized Itinerary
               </CardTitle>
             </CardHeader>
@@ -87,7 +87,7 @@ export function ItineraryDisplay({ itinerary, onReset }: ItineraryDisplayProps) 
               >
                 {itinerary.content.split('\n').map((paragraph, i) => {
                    if (paragraph.startsWith('**') && paragraph.endsWith('**')) {
-                    return <h3 key={i} className="font-headline text-2xl mt-6 mb-2">{paragraph.replaceAll('**', '')}</h3>
+                    return <h3 key={i} className="font-bold text-2xl mt-6 mb-2">{paragraph.replaceAll('**', '')}</h3>
                   }
                   if (paragraph.trim() === '') return null
                   return <p key={i}>{paragraph}</p>;
@@ -100,7 +100,7 @@ export function ItineraryDisplay({ itinerary, onReset }: ItineraryDisplayProps) 
         <div className="space-y-8">
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 font-headline">
+              <CardTitle className="flex items-center gap-2">
                 <Map /> Trip Overview
               </CardTitle>
             </CardHeader>
@@ -136,7 +136,7 @@ export function ItineraryDisplay({ itinerary, onReset }: ItineraryDisplayProps) 
           {itinerary.accommodations && itinerary.accommodations.length > 0 && (
             <Card>
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 font-headline">
+                <CardTitle className="flex items-center gap-2">
                   <Hotel /> Accommodation Options
                 </CardTitle>
               </CardHeader>
@@ -160,13 +160,13 @@ export function ItineraryDisplay({ itinerary, onReset }: ItineraryDisplayProps) 
 
           <Card>
             <CardHeader>
-              <CardTitle className="flex items-center gap-2 font-headline">
+              <CardTitle className="flex items-center gap-2">
                 <Sun /> Weather
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="flex items-center gap-4">
-                <Sun className="h-12 w-12 text-accent" />
+                <Sun className="h-12 w-12 text-yellow-500" />
                 <div>
                   <p className="text-2xl font-bold">22°C / 72°F</p>
                   <p className="text-muted-foreground">Sunny skies expected</p>
@@ -178,7 +178,7 @@ export function ItineraryDisplay({ itinerary, onReset }: ItineraryDisplayProps) 
           {mapImage && (
             <Card className="overflow-hidden">
               <CardHeader>
-                <CardTitle className="font-headline">Map</CardTitle>
+                <CardTitle>Map</CardTitle>
               </CardHeader>
               <CardContent>
                 <Image

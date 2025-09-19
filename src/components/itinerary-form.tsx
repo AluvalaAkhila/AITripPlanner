@@ -19,9 +19,6 @@ import { Input } from '@/components/ui/input';
 import {
   Card,
   CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
 } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import {
@@ -31,7 +28,7 @@ import {
 } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
-import { CalendarIcon, Loader2, Sparkles } from 'lucide-react';
+import { CalendarIcon, Loader2, Search } from 'lucide-react';
 import { format } from 'date-fns';
 import { DateRange } from 'react-day-picker';
 import Image from 'next/image';
@@ -67,48 +64,41 @@ export function ItineraryForm({ onSubmit, isSubmitting }: ItineraryFormProps) {
   const heroImage = PlaceHolderImages.find((img) => img.id === 'hero');
 
   return (
-    <div className="mx-auto max-w-4xl animate-in fade-in-50 duration-500">
-      {heroImage && (
-        <div className="mb-8 overflow-hidden rounded-xl shadow-lg">
-          <Image
-            src={heroImage.imageUrl}
-            alt={heroImage.description}
-            data-ai-hint={heroImage.imageHint}
-            width={1200}
-            height={600}
-            className="aspect-[2/1] w-full object-cover"
-            priority
-          />
+    <div className="relative mx-auto max-w-5xl animate-in fade-in-50 duration-500">
+       {heroImage && (
+        <div className="absolute inset-0">
+        <Image
+          src={heroImage.imageUrl}
+          alt={heroImage.description}
+          fill
+          className="object-cover rounded-xl"
+          priority
+        />
+        <div className="absolute inset-0 bg-black/50 rounded-xl" />
         </div>
-      )}
-      <Card>
-        <CardHeader className="text-center">
-          <div className="mx-auto mb-2 flex items-center gap-2">
-            <Sparkles className="h-6 w-6 text-primary" />
-            <h1 className="font-headline text-4xl font-bold">
-              Plan Your Next Adventure
-            </h1>
-          </div>
-          <CardDescription className="text-lg">
+       )}
+       <div className="relative flex flex-col items-center justify-center min-h-[400px] text-white text-center px-4">
+          <h1 className="text-4xl md:text-5xl font-bold">Plan Your Next Adventure</h1>
+          <p className="mt-4 text-lg md:text-xl max-w-2xl">
             Tell us your travel preferences, and our AI will craft the perfect
             itinerary for you.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
+          </p>
+       </div>
+       <Card className="mt-[-80px] relative z-10 max-w-4xl mx-auto">
+        <CardContent className="p-4 sm:p-6">
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
-              <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+              <div className="grid grid-cols-1 lg:grid-cols-5 gap-4 items-end">
                 <FormField
                   control={form.control}
                   name="destination"
                   render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-lg">Destination</FormLabel>
+                    <FormItem className="lg:col-span-2">
+                      <FormLabel>Destination</FormLabel>
                       <FormControl>
                         <Input
                           placeholder="e.g., Paris, France"
                           {...field}
-                          className="py-6 text-base"
                         />
                       </FormControl>
                       <FormMessage />
@@ -120,15 +110,15 @@ export function ItineraryForm({ onSubmit, isSubmitting }: ItineraryFormProps) {
                   control={form.control}
                   name="travelDates"
                   render={({ field }) => (
-                    <FormItem className="flex flex-col">
-                      <FormLabel className="text-lg">Travel Dates</FormLabel>
+                    <FormItem className="lg:col-span-2">
+                      <FormLabel>Travel Dates</FormLabel>
                       <Popover>
                         <PopoverTrigger asChild>
                           <FormControl>
                             <Button
                               variant={'outline'}
                               className={cn(
-                                'w-full justify-start py-6 text-left text-base font-normal',
+                                'w-full justify-start text-left font-normal',
                                 !field.value && 'text-muted-foreground'
                               )}
                             >
@@ -163,21 +153,32 @@ export function ItineraryForm({ onSubmit, isSubmitting }: ItineraryFormProps) {
                     </FormItem>
                   )}
                 />
+                 <Button
+                    type="submit"
+                    className="w-full h-10"
+                    disabled={isSubmitting}
+                    size="lg"
+                  >
+                    {isSubmitting ? (
+                      <Loader2 className="h-5 w-5 animate-spin" />
+                    ) : (
+                      <Search className="h-5 w-5" />
+                    )}
+                  </Button>
               </div>
 
-              <div className="grid grid-cols-1 gap-8 md:grid-cols-2">
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 pt-4">
                 <FormField
                   control={form.control}
                   name="budget"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-lg">Budget (USD)</FormLabel>
+                      <FormLabel>Budget (USD)</FormLabel>
                       <FormControl>
                         <Input
                           type="number"
                           placeholder="e.g., 2000"
                           {...field}
-                          className="py-6 text-base"
                         />
                       </FormControl>
                       <FormMessage />
@@ -189,90 +190,74 @@ export function ItineraryForm({ onSubmit, isSubmitting }: ItineraryFormProps) {
                   name="travelers"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-lg">Travelers</FormLabel>
+                      <FormLabel>Travelers</FormLabel>
                       <FormControl>
                         <Input
                           type="number"
                           min={1}
                           {...field}
-                          className="py-6 text-base"
                         />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
+                 <div className="col-span-2 md:col-span-2">
+                    <FormField
+                    control={form.control}
+                    name="interests"
+                    render={() => (
+                      <FormItem>
+                        <div className="mb-2">
+                          <FormLabel>Interests</FormLabel>
+                          <FormDescription className="sr-only">
+                            Select what you'd love to do.
+                          </FormDescription>
+                        </div>
+                        <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-4 gap-y-2">
+                          {interestsList.map((interest) => (
+                            <FormField
+                              key={interest}
+                              control={form.control}
+                              name="interests"
+                              render={({ field }) => {
+                                return (
+                                  <FormItem
+                                    key={interest}
+                                    className="flex flex-row items-center space-x-2 space-y-0"
+                                  >
+                                    <FormControl>
+                                      <Checkbox
+                                        checked={field.value?.includes(interest)}
+                                        onCheckedChange={(checked) => {
+                                          return checked
+                                            ? field.onChange([
+                                                ...field.value,
+                                                interest,
+                                              ])
+                                            : field.onChange(
+                                                field.value?.filter(
+                                                  (value) => value !== interest
+                                                )
+                                              );
+                                        }}
+                                      />
+                                    </FormControl>
+                                    <FormLabel className="font-normal text-sm">
+                                      {interest}
+                                    </FormLabel>
+                                  </FormItem>
+                                );
+                              }}
+                            />
+                          ))}
+                        </div>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
               </div>
-
-              <FormField
-                control={form.control}
-                name="interests"
-                render={() => (
-                  <FormItem>
-                    <div className="mb-4">
-                      <FormLabel className="text-lg">Interests</FormLabel>
-                      <FormDescription>
-                        Select what you'd love to do.
-                      </FormDescription>
-                    </div>
-                    <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
-                      {interestsList.map((interest) => (
-                        <FormField
-                          key={interest}
-                          control={form.control}
-                          name="interests"
-                          render={({ field }) => {
-                            return (
-                              <FormItem
-                                key={interest}
-                                className="flex flex-row items-start space-x-3 space-y-0"
-                              >
-                                <FormControl>
-                                  <Checkbox
-                                    checked={field.value?.includes(interest)}
-                                    onCheckedChange={(checked) => {
-                                      return checked
-                                        ? field.onChange([
-                                            ...field.value,
-                                            interest,
-                                          ])
-                                        : field.onChange(
-                                            field.value?.filter(
-                                              (value) => value !== interest
-                                            )
-                                          );
-                                    }}
-                                  />
-                                </FormControl>
-                                <FormLabel className="font-normal">
-                                  {interest}
-                                </FormLabel>
-                              </FormItem>
-                            );
-                          }}
-                        />
-                      ))}
-                    </div>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <Button
-                type="submit"
-                className="w-full py-6 text-lg"
-                disabled={isSubmitting}
-                size="lg"
-              >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                    Generating Itinerary...
-                  </>
-                ) : (
-                  'Generate My Itinerary'
-                )}
-              </Button>
             </form>
           </Form>
         </CardContent>
