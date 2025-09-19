@@ -5,6 +5,10 @@ import {
   generatePersonalizedItinerary,
 } from '@/ai/flows/generate-personalized-itinerary';
 import {
+  locationAutocomplete,
+  type LocationAutocompleteInput,
+} from '@/ai/flows/location-autocomplete';
+import {
   formSchema,
   type FormSchema,
   type GeneratePersonalizedItineraryInput,
@@ -47,5 +51,21 @@ export async function generateItineraryAction(
   } catch (error) {
     console.error(error);
     return { error: 'Failed to generate itinerary. Please try again later.' };
+  }
+}
+
+export async function getLocationSuggestions(
+  query: string
+): Promise<{ suggestions?: string[]; error?: string }> {
+  if (!query) {
+    return { suggestions: [] };
+  }
+  try {
+    const input: LocationAutocompleteInput = { query };
+    const result = await locationAutocomplete(input);
+    return { suggestions: result.suggestions };
+  } catch (error) {
+    console.error(error);
+    return { error: 'Failed to get location suggestions.' };
   }
 }

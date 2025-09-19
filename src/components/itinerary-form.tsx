@@ -28,12 +28,22 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
+  PopoverAnchor,
 } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
-import { CalendarIcon, Loader2, Plane, Search } from 'lucide-react';
+import {
+  CalendarIcon,
+  Loader2,
+  Plane,
+  Search,
+  MapPin,
+} from 'lucide-react';
 import { format } from 'date-fns';
 import { DateRange } from 'react-day-picker';
+import { useState, useCallback } from 'react';
+import { useDebounce } from 'use-debounce';
+import { getLocationSuggestions } from '@/app/actions';
 
 const interestsList = [
   'History',
@@ -52,6 +62,10 @@ type ItineraryFormProps = {
 };
 
 export function ItineraryForm({ onSubmit, isSubmitting }: ItineraryFormProps) {
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [isSuggestionsLoading, setIsSuggestionsLoading] = useState(false);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+
   const form = useForm<FormSchema>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -61,6 +75,33 @@ export function ItineraryForm({ onSubmit, isSubmitting }: ItineraryFormProps) {
       interests: [],
     },
   });
+
+  const fetchSuggestions = useCallback(async (query: string) => {
+    if (query.length < 2) {
+      setSuggestions([]);
+      setShowSuggestions(false);
+      return;
+    }
+    setIsSuggestionsLoading(true);
+    const { suggestions } = await getLocationSuggestions(query);
+    setSuggestions(suggestions || []);
+    setShowSuggestions(true);
+    setIsSuggestionsLoading(false);
+  }, []);
+
+  const [debouncedFetchSuggestions] = useDebounce(fetchSuggestions, 300);
+
+  const handleDestinationChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    form.setValue('destination', value);
+    debouncedFetchSuggestions(value);
+  };
+
+  const handleSuggestionClick = (suggestion: string) => {
+    form.setValue('destination', suggestion);
+    setSuggestions([]);
+    setShowSuggestions(false);
+  };
 
   return (
     <Card className="w-full max-w-5xl animate-in fade-in-50 duration-500">
@@ -87,9 +128,43 @@ export function ItineraryForm({ onSubmit, isSubmitting }: ItineraryFormProps) {
                 render={({ field }) => (
                   <FormItem className="lg:col-span-2">
                     <FormLabel>Destination</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., Paris, France" {...field} />
-                    </FormControl>
+                    <Popover
+                      open={showSuggestions && suggestions.length > 0}
+                      onOpenChange={setShowSuggestions}
+                    >
+                      <PopoverAnchor>
+                        <FormControl>
+                          <div className="relative">
+                            <Input
+                              placeholder="e.g., Paris, France"
+                              {...field}
+                              onChange={handleDestinationChange}
+                              onBlur={() => setTimeout(() => setShowSuggestions(false), 200)}
+                              autoComplete="off"
+                            />
+                            {isSuggestionsLoading && (
+                              <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin" />
+                            )}
+                          </div>
+                        </FormControl>
+                      </PopoverAnchor>
+                      <PopoverContent
+                        className="w-[--radix-popover-trigger-width] p-1"
+                        align="start"
+                      >
+                        {suggestions.map((suggestion, index) => (
+                          <div
+                            key={index}
+                            className="flex items-center gap-2 p-2 rounded-md cursor-pointer hover:bg-muted"
+                            onClick={() => handleSuggestionClick(suggestion)}
+                          >
+                            <MapPin className="h-4 w-4 text-muted-foreground" />
+                            <span>{suggestion}</span>
+                          </div>
+                        ))}
+                      </PopoverContent>
+                    </Popover>
+
                     <FormMessage />
                   </FormItem>
                 )}
