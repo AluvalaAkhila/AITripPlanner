@@ -16,6 +16,7 @@ import { PopularDestinations } from '@/components/popular-destinations';
 import { FlightSearchForm } from '@/components/flight-search-form';
 import { TrainSearchForm } from '@/components/train-search-form';
 import { BusSearchForm } from '@/components/bus-search-form';
+import { AirlineLogos } from '@/components/airline-logos';
 
 export default function Home() {
   const [itinerary, setItinerary] = useState<ItineraryData | null>(null);
@@ -111,6 +112,7 @@ export default function Home() {
               </TabsContent>
               <TabsContent value="flights" className="space-y-8">
                 <FlightSearchForm />
+                <AirlineLogos />
               </TabsContent>
               <TabsContent value="trains" className="space-y-8">
                 <TrainSearchForm />
