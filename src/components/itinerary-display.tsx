@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import {
   Card,
   CardContent,
+  CardDescription,
   CardHeader,
   CardTitle,
 } from '@/components/ui/card';
@@ -22,7 +23,8 @@ import {
   ArrowLeft,
   Hotel,
   MapPin,
-  LocateFixed,
+  Star,
+  MessageSquare,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
@@ -140,19 +142,33 @@ export function ItineraryDisplay({ itinerary, onReset }: ItineraryDisplayProps) 
                   <Hotel /> Accommodation Options
                 </CardTitle>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-6">
                 {itinerary.accommodations.map((hotel, index) => (
-                  <div key={index} className="flex flex-col gap-1">
-                    <p className="font-bold">{hotel.name}</p>
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <MapPin className="h-4 w-4" />
-                      <span>{hotel.area}</span>
+                  <Card key={index} className="overflow-hidden">
+                    <Image
+                      src={hotel.imageUrl}
+                      alt={`Photo of ${hotel.name}`}
+                      width={400}
+                      height={300}
+                      className="w-full h-40 object-cover"
+                      data-ai-hint={hotel.imageHint}
+                    />
+                    <div className="p-4">
+                      <div className='flex justify-between items-start'>
+                        <h3 className="font-bold text-lg">{hotel.name}</h3>
+                        <div className="flex items-center gap-1 bg-primary text-primary-foreground px-2 py-1 rounded-md text-sm">
+                          <Star className="w-4 h-4 fill-current" />
+                          <span>{hotel.rating.toFixed(1)}</span>
+                        </div>
+                      </div>
+                      <p className="text-sm text-muted-foreground mt-1 flex items-center gap-2"><MapPin className="h-4 w-4" /> {hotel.area} ({hotel.distance})</p>
+                      <div className="mt-2 text-sm text-muted-foreground flex items-start gap-2">
+                        <MessageSquare className="h-4 w-4 mt-0.5 flex-shrink-0" />
+                        <p>{hotel.review}</p>
+                      </div>
+
                     </div>
-                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                      <LocateFixed className="h-4 w-4" />
-                      <span>{hotel.distance} from center</span>
-                    </div>
-                  </div>
+                  </Card>
                 ))}
               </CardContent>
             </Card>

@@ -21,7 +21,12 @@ const AccommodationSchema = z.object({
   name: z.string(),
   area: z.string(),
   distance: z.string(),
+  rating: z.number(),
+  review: z.string(),
+  imageUrl: z.string().url(),
+  imageHint: z.string(),
 });
+
 
 export type Accommodation = z.infer<typeof AccommodationSchema>;
 

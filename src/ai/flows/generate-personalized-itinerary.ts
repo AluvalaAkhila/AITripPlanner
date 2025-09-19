@@ -28,7 +28,12 @@ const AccommodationSchema = z.object({
   name: z.string().describe('The name of the hotel or resort.'),
   area: z.string().describe('The area or neighborhood where the accommodation is located.'),
   distance: z.string().describe('The distance from the city center (e.g., "2 km").'),
+  rating: z.number().describe('The hotel rating on a scale of 1 to 5.'),
+  review: z.string().describe('A brief, one-sentence summary of guest reviews.'),
+  imageUrl: z.string().url().describe('A placeholder image URL for the hotel from a service like picsum.photos.'),
+  imageHint: z.string().describe('One or two keywords for a relevant image search, like "luxury hotel lobby" or "beach resort pool".'),
 });
+
 
 const GeneratePersonalizedItineraryOutputSchema = z.object({
   itinerary: z.string().describe('A detailed personalized itinerary.'),
@@ -47,7 +52,7 @@ const prompt = ai.definePrompt({
   output: {schema: GeneratePersonalizedItineraryOutputSchema},
   prompt: `You are an expert travel planner. Generate a personalized itinerary for a user based on their destination, travel dates, budget, and interests.  The budget is {{{budget}}} USD. The destination is {{{destination}}}. The travel dates are {{{travelDates}}}. The user's interests are {{{interests}}}.  Provide a detailed itinerary with suggested activities and estimated costs for each activity.  The itinerary should be easy to read and follow.
 
-Also, provide a list of 3-5 accommodation suggestions (hotels or resorts) that fit the user's budget. For each accommodation, include its name, the area/neighborhood it's in, and its distance from the city center.
+Also, provide a list of 3-5 accommodation suggestions (hotels or resorts) that fit the user's budget. For each accommodation, include its name, the area/neighborhood, distance from the city center, a rating out of 5, a short one-sentence review summary, a placeholder image URL from https://picsum.photos/seed/<seed>/400/300 (use a different random seed for each hotel), and a 1-2 word hint for a real image search.
 
 Itinerary:`,
 });
