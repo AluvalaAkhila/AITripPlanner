@@ -24,8 +24,15 @@ const GeneratePersonalizedItineraryInputSchema = z.object({
     ),
 });
 
+const AccommodationSchema = z.object({
+  name: z.string().describe('The name of the hotel or resort.'),
+  area: z.string().describe('The area or neighborhood where the accommodation is located.'),
+  distance: z.string().describe('The distance from the city center (e.g., "2 km").'),
+});
+
 const GeneratePersonalizedItineraryOutputSchema = z.object({
   itinerary: z.string().describe('A detailed personalized itinerary.'),
+  accommodations: z.array(AccommodationSchema).describe('A list of accommodation suggestions.'),
 });
 
 export async function generatePersonalizedItinerary(
@@ -39,6 +46,8 @@ const prompt = ai.definePrompt({
   input: {schema: GeneratePersonalizedItineraryInputSchema},
   output: {schema: GeneratePersonalizedItineraryOutputSchema},
   prompt: `You are an expert travel planner. Generate a personalized itinerary for a user based on their destination, travel dates, budget, and interests.  The budget is {{{budget}}} USD. The destination is {{{destination}}}. The travel dates are {{{travelDates}}}. The user's interests are {{{interests}}}.  Provide a detailed itinerary with suggested activities and estimated costs for each activity.  The itinerary should be easy to read and follow.
+
+Also, provide a list of 3-5 accommodation suggestions (hotels or resorts) that fit the user's budget. For each accommodation, include its name, the area/neighborhood it's in, and its distance from the city center.
 
 Itinerary:`,
 });

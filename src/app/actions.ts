@@ -35,9 +35,13 @@ export async function generateItineraryAction(
   };
 
   try {
-    const itinerary = await generatePersonalizedItinerary(aiInput);
+    const result = await generatePersonalizedItinerary(aiInput);
     return {
-      itinerary: { content: itinerary.itinerary, formData: validatedFields.data },
+      itinerary: { 
+        content: result.itinerary, 
+        accommodations: result.accommodations,
+        formData: validatedFields.data 
+      },
       formData: validatedFields.data,
     };
   } catch (error) {

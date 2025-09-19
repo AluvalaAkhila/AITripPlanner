@@ -17,8 +17,18 @@ export const formSchema = z.object({
 
 export type FormSchema = z.infer<typeof formSchema>;
 
+const AccommodationSchema = z.object({
+  name: z.string(),
+  area: z.string(),
+  distance: z.string(),
+});
+
+export type Accommodation = z.infer<typeof AccommodationSchema>;
+
+
 export type ItineraryData = {
   content: string;
+  accommodations: Accommodation[];
   formData: FormSchema;
 };
 
@@ -39,6 +49,7 @@ export type GeneratePersonalizedItineraryInput = z.infer<
 
 const GeneratePersonalizedItineraryOutputSchema = z.object({
   itinerary: z.string().describe('A detailed personalized itinerary.'),
+  accommodations: z.array(AccommodationSchema).describe('A list of accommodation suggestions.'),
 });
 
 export type GeneratePersonalizedItineraryOutput = z.infer<

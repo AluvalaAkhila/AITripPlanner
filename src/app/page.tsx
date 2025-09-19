@@ -29,6 +29,7 @@ export default function Home() {
       } else if (result.itinerary && result.formData) {
         setItinerary({
           content: result.itinerary.content,
+          accommodations: result.itinerary.accommodations,
           formData: result.formData,
         });
       }

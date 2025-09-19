@@ -20,6 +20,9 @@ import {
   Calendar,
   Sparkles,
   ArrowLeft,
+  Hotel,
+  MapPin,
+  LocateFixed,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
@@ -129,6 +132,31 @@ export function ItineraryDisplay({ itinerary, onReset }: ItineraryDisplayProps) 
               </div>
             </CardContent>
           </Card>
+
+          {itinerary.accommodations && itinerary.accommodations.length > 0 && (
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 font-headline">
+                  <Hotel /> Accommodation Options
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {itinerary.accommodations.map((hotel, index) => (
+                  <div key={index} className="flex flex-col gap-1">
+                    <p className="font-bold">{hotel.name}</p>
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <MapPin className="h-4 w-4" />
+                      <span>{hotel.area}</span>
+                    </div>
+                    <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                      <LocateFixed className="h-4 w-4" />
+                      <span>{hotel.distance} from center</span>
+                    </div>
+                  </div>
+                ))}
+              </CardContent>
+            </Card>
+          )}
 
           <Card>
             <CardHeader>
