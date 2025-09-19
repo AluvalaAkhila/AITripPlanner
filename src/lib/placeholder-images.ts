@@ -7,4 +7,13 @@ export type ImagePlaceholder = {
   imageHint: string;
 };
 
+export type RecommendedHotel = {
+  id: string;
+  name: string;
+  location: string;
+  imageUrl: string;
+  imageHint: string;
+};
+
 export const PlaceHolderImages: ImagePlaceholder[] = data.placeholderImages;
+export const RecommendedHotelsData: RecommendedHotel[] = data.recommendedHotels;

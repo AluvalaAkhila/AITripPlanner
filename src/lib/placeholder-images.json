@@ -12,5 +12,35 @@
       "imageUrl": "https://picsum.photos/seed/wanderwise-map/600/400",
       "imageHint": "city map"
     }
+  ],
+  "recommendedHotels": [
+    {
+      "id": "hotel-1",
+      "name": "The Grand Plaza",
+      "location": "New York, USA",
+      "imageUrl": "https://picsum.photos/seed/hotel-1/400/300",
+      "imageHint": "luxury hotel"
+    },
+    {
+      "id": "hotel-2",
+      "name": "Sunset Beach Resort",
+      "location": "Bali, Indonesia",
+      "imageUrl": "https://picsum.photos/seed/hotel-2/400/300",
+      "imageHint": "beach resort"
+    },
+    {
+      "id": "hotel-3",
+      "name": "Mountain View Lodge",
+      "location": "Swiss Alps, Switzerland",
+      "imageUrl": "https://picsum.photos/seed/hotel-3/400/300",
+      "imageHint": "mountain lodge"
+    },
+    {
+      "id": "hotel-4",
+      "name": "Urban Oasis Hotel",
+      "location": "Tokyo, Japan",
+      "imageUrl": "https://picsum.photos/seed/hotel-4/400/300",
+      "imageHint": "city hotel"
+    }
   ]
 }

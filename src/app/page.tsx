@@ -10,6 +10,7 @@ import { useToast } from '@/hooks/use-toast';
 import type { ItineraryData } from '@/app/types';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { HotelSearchForm } from '@/components/hotel-search-form';
+import { RecommendedHotels } from '@/components/recommended-hotels';
 import { Map, Plane } from 'lucide-react';
 
 export default function Home() {
@@ -77,8 +78,9 @@ export default function Home() {
                   isSubmitting={isLoading}
                 />
               </TabsContent>
-              <TabsContent value="hotels">
+              <TabsContent value="hotels" className="space-y-8">
                 <HotelSearchForm />
+                <RecommendedHotels />
               </TabsContent>
             </Tabs>
           )}
