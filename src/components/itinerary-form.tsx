@@ -33,7 +33,7 @@ import {
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { DateRange } from 'react-day-picker';
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useDebounce } from 'use-debounce';
 import { getLocationSuggestions } from '@/app/actions';
 
@@ -51,9 +51,10 @@ const interestsList = [
 type ItineraryFormProps = {
   onSubmit: (data: FormSchema) => void;
   isSubmitting: boolean;
+  initialData?: Partial<FormSchema>;
 };
 
-export function ItineraryForm({ onSubmit, isSubmitting }: ItineraryFormProps) {
+export function ItineraryForm({ onSubmit, isSubmitting, initialData }: ItineraryFormProps) {
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [isSuggestionsLoading, setIsSuggestionsLoading] = useState(false);
   const [showSuggestions, setShowSuggestions] = useState(false);
@@ -67,6 +68,14 @@ export function ItineraryForm({ onSubmit, isSubmitting }: ItineraryFormProps) {
       interests: [],
     },
   });
+
+  useEffect(() => {
+    if (initialData) {
+      Object.entries(initialData).forEach(([key, value]) => {
+        form.setValue(key as keyof FormSchema, value);
+      });
+    }
+  }, [initialData, form]);
 
   const fetchSuggestions = useCallback(async (query: string) => {
     if (query.length < 2) {

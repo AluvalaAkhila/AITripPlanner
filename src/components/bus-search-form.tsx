@@ -17,10 +17,11 @@ import {
   Popover,
   PopoverContent,
   PopoverTrigger,
+  PopoverAnchor,
 } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
-import { CalendarIcon, Search } from 'lucide-react';
+import { CalendarIcon, Search, Loader2, MapPin } from 'lucide-react';
 import { format } from 'date-fns';
 import {
   Select,
@@ -29,6 +30,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from './ui/select';
+import { useState, useCallback } from 'react';
+import { useDebounce } from 'use-debounce';
+import { getLocationSuggestions } from '@/app/actions';
 
 const busSearchSchema = z.object({
   from: z.string().min(1, 'Origin is required.'),
@@ -51,6 +55,44 @@ export function BusSearchForm() {
     },
   });
 
+  const [fromSuggestions, setFromSuggestions] = useState<string[]>([]);
+  const [isFromLoading, setIsFromLoading] = useState(false);
+  const [showFromSuggestions, setShowFromSuggestions] = useState(false);
+
+  const [toSuggestions, setToSuggestions] = useState<string[]>([]);
+  const [isToLoading, setIsToLoading] = useState(false);
+  const [showToSuggestions, setShowToSuggestions] = useState(false);
+
+  const fetchSuggestions = useCallback(
+    async (
+      query: string,
+      setter: React.Dispatch<React.SetStateAction<string[]>>,
+      loadingSetter: React.Dispatch<React.SetStateAction<boolean>>,
+      showSetter: React.Dispatch<React.SetStateAction<boolean>>
+    ) => {
+      if (query.length < 2) {
+        setter([]);
+        showSetter(false);
+        return;
+      }
+      loadingSetter(true);
+      const { suggestions } = await getLocationSuggestions(query);
+      setter(suggestions || []);
+      showSetter(true);
+      loadingSetter(false);
+    },
+    []
+  );
+
+  const [debouncedFetchFrom] = useDebounce(
+    (query: string) => fetchSuggestions(query, setFromSuggestions, setIsFromLoading, setShowFromSuggestions),
+    300
+  );
+  const [debouncedFetchTo] = useDebounce(
+    (query: string) => fetchSuggestions(query, setToSuggestions, setIsToLoading, setShowToSuggestions),
+    300
+  );
+
   const onSubmit = (data: BusSearchSchema) => {
     console.log(data);
     // Router push to a results page would go here
@@ -67,13 +109,38 @@ export function BusSearchForm() {
                 render={({ field }) => (
                   <FormItem className="lg:col-span-5">
                     <FormLabel>From</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="e.g., Berlin"
-                        {...field}
-                         className="h-12"
-                      />
-                    </FormControl>
+                    <Popover open={showFromSuggestions && fromSuggestions.length > 0} onOpenChange={setShowFromSuggestions}>
+                      <PopoverAnchor>
+                        <FormControl>
+                          <div className="relative">
+                            <Input
+                              placeholder="e.g., Berlin"
+                              {...field}
+                              onChange={(e) => {
+                                field.onChange(e);
+                                debouncedFetchFrom(e.target.value);
+                              }}
+                              onBlur={() => setTimeout(() => setShowFromSuggestions(false), 200)}
+                              autoComplete="off"
+                              className="h-12"
+                            />
+                            {isFromLoading && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin" />}
+                          </div>
+                        </FormControl>
+                      </PopoverAnchor>
+                      <PopoverContent className="w-[--radix-popover-trigger-width] p-1" align="start">
+                        {fromSuggestions.map((suggestion, index) => (
+                          <div key={index} className="flex items-center gap-2 p-2 rounded-md cursor-pointer hover:bg-muted" onClick={() => {
+                            form.setValue('from', suggestion);
+                            setFromSuggestions([]);
+                            setShowFromSuggestions(false);
+                          }}>
+                            <MapPin className="h-4 w-4 text-muted-foreground" />
+                            <span>{suggestion}</span>
+                          </div>
+                        ))}
+                      </PopoverContent>
+                    </Popover>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -84,13 +151,38 @@ export function BusSearchForm() {
                 render={({ field }) => (
                   <FormItem className="lg:col-span-5">
                     <FormLabel>To</FormLabel>
-                    <FormControl>
-                      <Input
-                        placeholder="e.g., Prague"
-                        {...field}
-                         className="h-12"
-                      />
-                    </FormControl>
+                    <Popover open={showToSuggestions && toSuggestions.length > 0} onOpenChange={setShowToSuggestions}>
+                      <PopoverAnchor>
+                        <FormControl>
+                          <div className="relative">
+                            <Input
+                              placeholder="e.g., Prague"
+                              {...field}
+                              onChange={(e) => {
+                                field.onChange(e);
+                                debouncedFetchTo(e.target.value);
+                              }}
+                              onBlur={() => setTimeout(() => setShowToSuggestions(false), 200)}
+                              autoComplete="off"
+                              className="h-12"
+                            />
+                            {isToLoading && <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin" />}
+                          </div>
+                        </FormControl>
+                      </PopoverAnchor>
+                      <PopoverContent className="w-[--radix-popover-trigger-width] p-1" align="start">
+                        {toSuggestions.map((suggestion, index) => (
+                          <div key={index} className="flex items-center gap-2 p-2 rounded-md cursor-pointer hover:bg-muted" onClick={() => {
+                            form.setValue('to', suggestion);
+                            setToSuggestions([]);
+                            setShowToSuggestions(false);
+                          }}>
+                            <MapPin className="h-4 w-4 text-muted-foreground" />
+                            <span>{suggestion}</span>
+                          </div>
+                        ))}
+                      </PopoverContent>
+                    </Popover>
                     <FormMessage />
                   </FormItem>
                 )}

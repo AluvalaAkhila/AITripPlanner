@@ -13,6 +13,10 @@ import {
   type TrainStationAutocompleteInput,
 } from '@/ai/flows/train-station-autocomplete';
 import {
+  airportAutocomplete,
+  type AirportAutocompleteInput,
+} from '@/ai/flows/airport-autocomplete';
+import {
   formSchema,
   type FormSchema,
   type GeneratePersonalizedItineraryInput,
@@ -87,5 +91,21 @@ export async function getTrainStationSuggestions(
   } catch (error) {
     console.error(error);
     return { error: 'Failed to get train station suggestions.' };
+  }
+}
+
+export async function getAirportSuggestions(
+  query: string
+): Promise<{ suggestions?: string[]; error?: string }> {
+  if (!query) {
+    return { suggestions: [] };
+  }
+  try {
+    const input: AirportAutocompleteInput = { query };
+    const result = await airportAutocomplete(input);
+    return { suggestions: result.suggestions };
+  } catch (error) {
+    console.error(error);
+    return { error: 'Failed to get airport suggestions.' };
   }
 }

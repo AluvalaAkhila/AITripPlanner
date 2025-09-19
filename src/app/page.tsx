@@ -7,7 +7,7 @@ import { LoadingAnimation } from '@/components/loading-animation';
 import { PageHeader } from '@/components/page-header';
 import { generateItineraryAction } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
-import type { ItineraryData } from '@/app/types';
+import type { FormSchema, ItineraryData } from '@/app/types';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { HotelSearchForm } from '@/components/hotel-search-form';
 import { RecommendedHotels } from '@/components/recommended-hotels';
@@ -21,6 +21,8 @@ export default function Home() {
   const [itinerary, setItinerary] = useState<ItineraryData | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
+  const [activeTab, setActiveTab] = useState('planner');
+  const [plannerFormData, setPlannerFormData] = useState<Partial<FormSchema>>({});
 
   const handleFormSubmit = async (data: any) => {
     setIsLoading(true);
@@ -54,6 +56,12 @@ export default function Home() {
 
   const handleReset = () => {
     setItinerary(null);
+    setPlannerFormData({});
+  };
+
+  const handleSelectDestination = (destination: string) => {
+    setPlannerFormData((prev) => ({ ...prev, destination }));
+    setActiveTab('planner');
   };
 
   return (
@@ -65,7 +73,7 @@ export default function Home() {
           {itinerary ? (
             <ItineraryDisplay itinerary={itinerary} onReset={handleReset} />
           ) : (
-            <Tabs defaultValue="planner" className="mx-auto max-w-5xl">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="mx-auto max-w-5xl">
               <TabsList className="mb-8 grid w-full grid-cols-2 sm:grid-cols-5">
                 <TabsTrigger value="planner">
                   <Waypoints className="mr-2 h-5 w-5" />
@@ -93,12 +101,13 @@ export default function Home() {
                 <ItineraryForm
                   onSubmit={handleFormSubmit}
                   isSubmitting={isLoading}
+                  initialData={plannerFormData}
                 />
-                <PopularDestinations />
+                <PopularDestinations onSelectDestination={handleSelectDestination} />
               </TabsContent>
               <TabsContent value="hotels" className="space-y-8">
                 <HotelSearchForm />
-                <RecommendedHotels />
+                <RecommendedHotels onSelectHotel={handleSelectDestination}/>
               </TabsContent>
               <TabsContent value="flights" className="space-y-8">
                 <FlightSearchForm />
