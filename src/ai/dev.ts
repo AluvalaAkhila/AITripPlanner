@@ -4,3 +4,4 @@ config();
 import '@/ai/flows/summarize-itinerary-options.ts';
 import '@/ai/flows/generate-personalized-itinerary.ts';
 import '@/ai/flows/location-autocomplete.ts';
+import '@/ai/flows/train-station-autocomplete.ts';
