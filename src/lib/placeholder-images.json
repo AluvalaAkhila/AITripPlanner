@@ -1,3 +1,16 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero",
+      "description": "A beautiful travel landscape with mountains and a lake",
+      "imageUrl": "https://picsum.photos/seed/wanderwise-hero/1200/600",
+      "imageHint": "travel landscape"
+    },
+    {
+      "id": "map",
+      "description": "A stylized map of a generic city",
+      "imageUrl": "https://picsum.photos/seed/wanderwise-map/600/400",
+      "imageHint": "city map"
+    }
+  ]
 }
