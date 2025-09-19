@@ -21,17 +21,25 @@ import {
 } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
-import { CalendarIcon, Loader2, MapPin, Search, Train } from 'lucide-react';
+import { CalendarIcon, Loader2, Search, Train } from 'lucide-react';
 import { format } from 'date-fns';
 import { useCallback, useState } from 'react';
 import { useDebounce } from 'use-debounce';
 import { getTrainStationSuggestions } from '@/app/actions';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from './ui/select';
 
 const trainSearchSchema = z.object({
   from: z.string().min(1, 'Origin is required.'),
   to: z.string().min(1, 'Destination is required.'),
   departureDate: z.date({ required_error: 'Departure date is required.' }),
   passengers: z.coerce.number().min(1, 'At least one passenger is required.'),
+  quota: z.enum(['general', 'ladies', 'tatkal', 'premium-tatkal']),
 });
 
 type TrainSearchSchema = z.infer<typeof trainSearchSchema>;
@@ -51,6 +59,7 @@ export function TrainSearchForm() {
       from: '',
       to: '',
       passengers: 1,
+      quota: 'general',
     },
   });
 
@@ -171,7 +180,7 @@ export function TrainSearchForm() {
               render={({ field }) => (
                 <FormItem className="lg:col-span-5">
                   <FormLabel>To</FormLabel>
-                   <Popover
+                  <Popover
                     open={showToSuggestions && toSuggestions.length > 0}
                     onOpenChange={setShowToSuggestions}
                   >
@@ -185,7 +194,7 @@ export function TrainSearchForm() {
                               field.onChange(e);
                               debouncedFetchTo(e.target.value);
                             }}
-                             onBlur={() =>
+                            onBlur={() =>
                               setTimeout(() => setShowToSuggestions(false), 200)
                             }
                             autoComplete="off"
@@ -222,12 +231,12 @@ export function TrainSearchForm() {
               )}
             />
           </div>
-          <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-2 lg:grid-cols-10">
+          <div className="grid grid-cols-1 items-end gap-4 sm:grid-cols-2 lg:grid-cols-12">
             <FormField
               control={form.control}
               name="departureDate"
               render={({ field }) => (
-                <FormItem className="lg:col-span-5">
+                <FormItem className="lg:col-span-4">
                   <FormLabel>Departure</FormLabel>
                   <Popover>
                     <PopoverTrigger asChild>
@@ -265,11 +274,39 @@ export function TrainSearchForm() {
               control={form.control}
               name="passengers"
               render={({ field }) => (
-                <FormItem className="lg:col-span-5">
+                <FormItem className="lg:col-span-4">
                   <FormLabel>Passengers</FormLabel>
                   <FormControl>
                     <Input type="number" min={1} {...field} className="h-12" />
                   </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="quota"
+              render={({ field }) => (
+                <FormItem className="lg:col-span-4">
+                  <FormLabel>Quota</FormLabel>
+                  <Select
+                    onValueChange={field.onChange}
+                    defaultValue={field.value}
+                  >
+                    <FormControl>
+                      <SelectTrigger className="h-12">
+                        <SelectValue placeholder="Select quota" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="general">General</SelectItem>
+                      <SelectItem value="ladies">Ladies</SelectItem>
+                      <SelectItem value="tatkal">Tatkal</SelectItem>
+                      <SelectItem value="premium-tatkal">
+                        Premium Tatkal
+                      </SelectItem>
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}
