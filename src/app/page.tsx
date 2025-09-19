@@ -12,6 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { HotelSearchForm } from '@/components/hotel-search-form';
 import { RecommendedHotels } from '@/components/recommended-hotels';
 import { Map, Plane } from 'lucide-react';
+import { PopularDestinations } from '@/components/popular-destinations';
 
 export default function Home() {
   const [itinerary, setItinerary] = useState<ItineraryData | null>(null);
@@ -72,11 +73,12 @@ export default function Home() {
                   Hotels
                 </TabsTrigger>
               </TabsList>
-              <TabsContent value="planner">
+              <TabsContent value="planner" className="space-y-8">
                 <ItineraryForm
                   onSubmit={handleFormSubmit}
                   isSubmitting={isLoading}
                 />
+                <PopularDestinations />
               </TabsContent>
               <TabsContent value="hotels" className="space-y-8">
                 <HotelSearchForm />

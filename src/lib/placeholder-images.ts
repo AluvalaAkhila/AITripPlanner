@@ -15,5 +15,15 @@ export type RecommendedHotel = {
   imageHint: string;
 };
 
+export type PopularDestination = {
+  id: string;
+  name: string;
+  country: string;
+  visitorCount: string;
+  imageUrl: string;
+  imageHint: string;
+};
+
 export const PlaceHolderImages: ImagePlaceholder[] = data.placeholderImages;
 export const RecommendedHotelsData: RecommendedHotel[] = data.recommendedHotels;
+export const PopularDestinationsData: PopularDestination[] = data.popularDestinations;
