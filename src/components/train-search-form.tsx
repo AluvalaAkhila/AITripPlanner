@@ -39,7 +39,7 @@ const trainSearchSchema = z.object({
   to: z.string().min(1, 'Destination is required.'),
   departureDate: z.date({ required_error: 'Departure date is required.' }),
   passengers: z.coerce.number().min(1, 'At least one passenger is required.'),
-  quota: z.enum(['general', 'ladies', 'tatkal', 'premium-tatkal']),
+  trainClass: z.enum(['ac', 'sleeper', 'second-seater']),
 });
 
 type TrainSearchSchema = z.infer<typeof trainSearchSchema>;
@@ -59,7 +59,7 @@ export function TrainSearchForm() {
       from: '',
       to: '',
       passengers: 1,
-      quota: 'general',
+      trainClass: 'ac',
     },
   });
 
@@ -285,26 +285,23 @@ export function TrainSearchForm() {
             />
             <FormField
               control={form.control}
-              name="quota"
+              name="trainClass"
               render={({ field }) => (
                 <FormItem className="lg:col-span-4">
-                  <FormLabel>Quota</FormLabel>
+                  <FormLabel>Class</FormLabel>
                   <Select
                     onValueChange={field.onChange}
                     defaultValue={field.value}
                   >
                     <FormControl>
                       <SelectTrigger className="h-12">
-                        <SelectValue placeholder="Select quota" />
+                        <SelectValue placeholder="Select class" />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
-                      <SelectItem value="general">General</SelectItem>
-                      <SelectItem value="ladies">Ladies</SelectItem>
-                      <SelectItem value="tatkal">Tatkal</SelectItem>
-                      <SelectItem value="premium-tatkal">
-                        Premium Tatkal
-                      </SelectItem>
+                      <SelectItem value="ac">AC</SelectItem>
+                      <SelectItem value="sleeper">Sleeper</SelectItem>
+                      <SelectItem value="second-seater">Second Seater</SelectItem>
                     </SelectContent>
                   </Select>
                   <FormMessage />

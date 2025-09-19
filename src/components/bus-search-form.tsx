@@ -22,12 +22,20 @@ import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
 import { CalendarIcon, Search } from 'lucide-react';
 import { format } from 'date-fns';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from './ui/select';
 
 const busSearchSchema = z.object({
   from: z.string().min(1, 'Origin is required.'),
   to: z.string().min(1, 'Destination is required.'),
   departureDate: z.date({ required_error: 'Departure date is required.' }),
   passengers: z.coerce.number().min(1, 'At least one passenger is required.'),
+  busType: z.enum(['ac-sleeper', 'semi-sleeper', 'non-ac']),
 });
 
 type BusSearchSchema = z.infer<typeof busSearchSchema>;
@@ -39,6 +47,7 @@ export function BusSearchForm() {
       from: '',
       to: '',
       passengers: 1,
+      busType: 'ac-sleeper',
     },
   });
 
@@ -87,12 +96,12 @@ export function BusSearchForm() {
                 )}
               />
             </div>
-            <div className="grid grid-cols-1 gap-4 items-end sm:grid-cols-2 lg:grid-cols-10">
+            <div className="grid grid-cols-1 gap-4 items-end sm:grid-cols-2 lg:grid-cols-12">
               <FormField
                 control={form.control}
                 name="departureDate"
                 render={({ field }) => (
-                  <FormItem className="lg:col-span-5">
+                  <FormItem className="lg:col-span-4">
                     <FormLabel>Departure</FormLabel>
                     <Popover>
                       <PopoverTrigger asChild>
@@ -130,7 +139,7 @@ export function BusSearchForm() {
                 control={form.control}
                 name="passengers"
                 render={({ field }) => (
-                  <FormItem className="lg:col-span-5">
+                  <FormItem className="lg:col-span-4">
                     <FormLabel>Passengers</FormLabel>
                     <FormControl>
                       <Input type="number" min={1} {...field} className="h-12" />
@@ -139,6 +148,31 @@ export function BusSearchForm() {
                   </FormItem>
                 )}
               />
+               <FormField
+              control={form.control}
+              name="busType"
+              render={({ field }) => (
+                <FormItem className="lg:col-span-4">
+                  <FormLabel>Bus Type</FormLabel>
+                  <Select
+                    onValueChange={field.onChange}
+                    defaultValue={field.value}
+                  >
+                    <FormControl>
+                      <SelectTrigger className="h-12">
+                        <SelectValue placeholder="Select bus type" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="ac-sleeper">AC Sleeper</SelectItem>
+                      <SelectItem value="semi-sleeper">Semi Sleeper</SelectItem>
+                      <SelectItem value="non-ac">Non-AC</SelectItem>
+                    </SelectContent>
+                  </Select>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
             </div>
             <Button
                   type="submit"
