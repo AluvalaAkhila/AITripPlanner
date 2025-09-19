@@ -8,6 +8,9 @@ import { PageHeader } from '@/components/page-header';
 import { generateItineraryAction } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import type { ItineraryData } from '@/app/types';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { HotelSearchForm } from '@/components/hotel-search-form';
+import { Map, Plane } from 'lucide-react';
 
 export default function Home() {
   const [itinerary, setItinerary] = useState<ItineraryData | null>(null);
@@ -49,7 +52,7 @@ export default function Home() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-background">
+    <div className="flex min-h-screen flex-col bg-slate-50">
       <PageHeader />
       <main className="flex-1">
         {isLoading && <LoadingAnimation />}
@@ -57,7 +60,27 @@ export default function Home() {
           {itinerary ? (
             <ItineraryDisplay itinerary={itinerary} onReset={handleReset} />
           ) : (
-            <ItineraryForm onSubmit={handleFormSubmit} isSubmitting={isLoading} />
+            <Tabs defaultValue="planner" className="mx-auto max-w-5xl">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="planner">
+                  <Plane className="mr-2" />
+                  Itinerary Planner
+                </TabsTrigger>
+                <TabsTrigger value="hotels">
+                  <Map className="mr-2" />
+                  Hotels
+                </TabsTrigger>
+              </TabsList>
+              <TabsContent value="planner">
+                <ItineraryForm
+                  onSubmit={handleFormSubmit}
+                  isSubmitting={isLoading}
+                />
+              </TabsContent>
+              <TabsContent value="hotels">
+                <HotelSearchForm />
+              </TabsContent>
+            </Tabs>
           )}
         </div>
       </main>
