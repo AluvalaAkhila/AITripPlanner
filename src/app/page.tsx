@@ -11,8 +11,11 @@ import type { ItineraryData } from '@/app/types';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { HotelSearchForm } from '@/components/hotel-search-form';
 import { RecommendedHotels } from '@/components/recommended-hotels';
-import { Map, Plane } from 'lucide-react';
+import { Bus, Hotel, Plane, TrainTrack, Waypoints } from 'lucide-react';
 import { PopularDestinations } from '@/components/popular-destinations';
+import { FlightSearchForm } from '@/components/flight-search-form';
+import { TrainSearchForm } from '@/components/train-search-form';
+import { BusSearchForm } from '@/components/bus-search-form';
 
 export default function Home() {
   const [itinerary, setItinerary] = useState<ItineraryData | null>(null);
@@ -54,7 +57,7 @@ export default function Home() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-slate-50">
+    <div className="flex min-h-screen flex-col bg-background text-foreground">
       <PageHeader />
       <main className="flex-1">
         {isLoading && <LoadingAnimation />}
@@ -63,16 +66,29 @@ export default function Home() {
             <ItineraryDisplay itinerary={itinerary} onReset={handleReset} />
           ) : (
             <Tabs defaultValue="planner" className="mx-auto max-w-5xl">
-              <TabsList className="grid w-full grid-cols-2">
+              <TabsList className="mb-8 grid w-full grid-cols-2 sm:grid-cols-5">
                 <TabsTrigger value="planner">
-                  <Plane className="mr-2" />
-                  Itinerary Planner
+                  <Waypoints className="mr-2 h-5 w-5" />
+                  Planner
                 </TabsTrigger>
                 <TabsTrigger value="hotels">
-                  <Map className="mr-2" />
+                  <Hotel className="mr-2 h-5 w-5" />
                   Hotels
                 </TabsTrigger>
+                <TabsTrigger value="flights">
+                  <Plane className="mr-2 h-5 w-5" />
+                  Flights
+                </TabsTrigger>
+                <TabsTrigger value="trains">
+                  <TrainTrack className="mr-2 h-5 w-5" />
+                  Trains
+                </TabsTrigger>
+                <TabsTrigger value="buses">
+                  <Bus className="mr-2 h-5 w-5" />
+                  Buses
+                </TabsTrigger>
               </TabsList>
+
               <TabsContent value="planner" className="space-y-8">
                 <ItineraryForm
                   onSubmit={handleFormSubmit}
@@ -83,6 +99,15 @@ export default function Home() {
               <TabsContent value="hotels" className="space-y-8">
                 <HotelSearchForm />
                 <RecommendedHotels />
+              </TabsContent>
+              <TabsContent value="flights" className="space-y-8">
+                <FlightSearchForm />
+              </TabsContent>
+              <TabsContent value="trains" className="space-y-8">
+                <TrainSearchForm />
+              </TabsContent>
+              <TabsContent value="buses" className="space-y-8">
+                <BusSearchForm />
               </TabsContent>
             </Tabs>
           )}

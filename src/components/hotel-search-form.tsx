@@ -1,4 +1,3 @@
-
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -15,22 +14,14 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from '@/components/ui/card';
-import {
   Popover,
   PopoverContent,
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
 import { cn } from '@/lib/utils';
-import { CalendarIcon, Loader2, Map, Search } from 'lucide-react';
+import { CalendarIcon, Search } from 'lucide-react';
 import { format } from 'date-fns';
-import { DateRange } from 'react-day-picker';
 import { useRouter } from 'next/navigation';
 
 const hotelSearchSchema = z.object({
@@ -62,34 +53,21 @@ export function HotelSearchForm() {
   };
 
   return (
-    <Card className="w-full max-w-5xl animate-in fade-in-50 duration-500">
-      <CardHeader>
-        <div className="flex items-center gap-4">
-          <div className="flex h-12 w-12 items-center justify-center rounded-lg bg-primary/10">
-            <Map className="h-6 w-6 text-primary" />
-          </div>
-          <div>
-            <CardTitle>Search Hotels</CardTitle>
-            <CardDescription>
-              Find the perfect place to stay for your trip.
-            </CardDescription>
-          </div>
-        </div>
-      </CardHeader>
-      <CardContent>
+    <div className="w-full max-w-5xl animate-in fade-in-50 duration-500">
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            <div className="grid grid-cols-1 gap-4 items-end lg:grid-cols-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 rounded-2xl border bg-card p-6 shadow-lg">
+            <div className="grid grid-cols-1 gap-4 items-end sm:grid-cols-2 lg:grid-cols-10">
               <FormField
                 control={form.control}
                 name="destination"
                 render={({ field }) => (
-                  <FormItem className="lg:col-span-2">
+                  <FormItem className="lg:col-span-4">
                     <FormLabel>Destination or Hotel</FormLabel>
                     <FormControl>
                       <Input
                         placeholder="e.g., New York, or specific hotel"
                         {...field}
+                         className="h-12"
                       />
                     </FormControl>
                     <FormMessage />
@@ -100,7 +78,7 @@ export function HotelSearchForm() {
                 control={form.control}
                 name="checkInDate"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem className="lg:col-span-2">
                     <FormLabel>Check-in</FormLabel>
                     <Popover>
                       <PopoverTrigger asChild>
@@ -108,7 +86,7 @@ export function HotelSearchForm() {
                           <Button
                             variant={'outline'}
                             className={cn(
-                              'w-full justify-start text-left font-normal',
+                              'w-full justify-start text-left font-normal h-12',
                               !field.value && 'text-muted-foreground'
                             )}
                           >
@@ -138,7 +116,7 @@ export function HotelSearchForm() {
                 control={form.control}
                 name="checkOutDate"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem className="lg:col-span-2">
                     <FormLabel>Check-out</FormLabel>
                     <Popover>
                       <PopoverTrigger asChild>
@@ -146,7 +124,7 @@ export function HotelSearchForm() {
                           <Button
                             variant={'outline'}
                             className={cn(
-                              'w-full justify-start text-left font-normal',
+                              'w-full justify-start text-left font-normal h-12',
                               !field.value && 'text-muted-foreground'
                             )}
                           >
@@ -172,35 +150,31 @@ export function HotelSearchForm() {
                   </FormItem>
                 )}
               />
-            </div>
-            <div className="grid grid-cols-1 gap-4 items-end pt-4 lg:grid-cols-4">
-              <FormField
+               <FormField
                 control={form.control}
                 name="guests"
                 render={({ field }) => (
-                  <FormItem>
+                  <FormItem className="lg:col-span-2">
                     <FormLabel>Guests</FormLabel>
                     <FormControl>
-                      <Input type="number" min={1} {...field} />
+                      <Input type="number" min={1} {...field} className="h-12" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              <div className="lg:col-span-3">
-                <Button
+              
+            </div>
+            <Button
                   type="submit"
-                  className="w-full h-10"
+                  className="w-full h-12 mt-4"
                   size="lg"
                 >
                   <Search className="mr-2 h-5 w-5" />
                   Search Hotels
                 </Button>
-              </div>
-            </div>
           </form>
         </Form>
-      </CardContent>
-    </Card>
+    </div>
   );
 }
