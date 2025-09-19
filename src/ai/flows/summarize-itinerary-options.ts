@@ -4,13 +4,11 @@
  * @fileOverview Summarizes the pros and cons of multiple itinerary options.
  *
  * - summarizeItineraryOptions - A function that summarizes the itinerary options.
- * - SummarizeItineraryOptionsInput - The input type for the summarizeItineraryOptions function.
- * - SummarizeItineraryOptionsOutput - The return type for the summarizeItineraryOptions function.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import type { SummarizeItineraryOptionsInput, SummarizeItineraryOptionsOutput } from '@/app/actions';
+import type { SummarizeItineraryOptionsInput, SummarizeItineraryOptionsOutput } from '@/app/types';
 
 const SummarizeItineraryOptionsInputSchema = z.object({
   itineraryOptions: z.array(

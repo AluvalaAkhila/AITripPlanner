@@ -5,13 +5,11 @@
  * @fileOverview Generates a personalized travel itinerary based on user inputs.
  *
  * - generatePersonalizedItinerary - A function that generates a personalized itinerary.
- * - GeneratePersonalizedItineraryInput - The input type for the generatePersonalizedItinerary function.
- * - GeneratePersonalizedItineraryOutput - The return type for the generatePersonalizedItinerary function.
  */
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import type { GeneratePersonalizedItineraryInput, GeneratePersonalizedItineraryOutput } from '@/app/actions';
+import type { GeneratePersonalizedItineraryInput, GeneratePersonalizedItineraryOutput } from '@/app/types';
 
 const GeneratePersonalizedItineraryInputSchema = z.object({
   destination: z.string().describe('The desired travel destination.'),

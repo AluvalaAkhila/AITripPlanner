@@ -1,7 +1,7 @@
 
 'use client';
 
-import type { ItineraryData } from '@/app/actions';
+import type { ItineraryData } from '@/app/types';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Button } from '@/components/ui/button';

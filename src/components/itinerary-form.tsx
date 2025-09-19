@@ -3,8 +3,8 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
-import type { FormSchema } from '@/app/actions';
-import { formSchema } from '@/app/actions';
+import type { FormSchema } from '@/app/types';
+import { formSchema } from '@/app/types';
 import { Button } from '@/components/ui/button';
 import {
   Form,

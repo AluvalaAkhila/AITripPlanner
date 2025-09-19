@@ -7,7 +7,7 @@ import { LoadingAnimation } from '@/components/loading-animation';
 import { PageHeader } from '@/components/page-header';
 import { generateItineraryAction } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
-import type { ItineraryData } from '@/app/actions';
+import type { ItineraryData } from '@/app/types';
 
 export default function Home() {
   const [itinerary, setItinerary] = useState<ItineraryData | null>(null);
@@ -28,7 +28,7 @@ export default function Home() {
         setItinerary(null);
       } else if (result.itinerary && result.formData) {
         setItinerary({
-          content: result.itinerary.itinerary,
+          content: result.itinerary.content,
           formData: result.formData,
         });
       }
