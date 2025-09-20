@@ -18,7 +18,8 @@ const GeneratePersonalizedItineraryInputSchema = z.object({
   travelDates: z
     .string()
     .describe('The travel dates (e.g., MM/DD/YYYY-MM/DD/YYYY).'),
-  budget: z.number().describe('The budget for the trip in USD.'),
+  budget: z.number().describe('The budget for the trip.'),
+  currency: z.string().describe('The currency for the budget (e.g., USD, EUR).'),
   interests: z
     .string()
     .describe(
@@ -64,7 +65,7 @@ User's trip details:
 - Starting Point: {{{startingPoint}}}
 - Destination: {{{destination}}}
 - Travel Dates: {{{travelDates}}}
-- Budget: {{{budget}}} USD
+- Budget: {{{budget}}} {{{currency}}}
 - Interests: {{{interests}}}
 
 Your task:

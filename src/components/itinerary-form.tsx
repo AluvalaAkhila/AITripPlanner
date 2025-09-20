@@ -36,6 +36,7 @@ import { DateRange } from 'react-day-picker';
 import { useState, useCallback, useEffect } from 'react';
 import { useDebounce } from 'use-debounce';
 import { getLocationSuggestions } from '@/app/actions';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
 const interestsList = [
   'History',
@@ -47,6 +48,9 @@ const interestsList = [
   'Shopping',
   'Relaxation',
 ];
+
+const currencies = ['USD', 'EUR', 'GBP', 'JPY', 'CAD', 'AUD', 'INR'];
+
 
 type ItineraryFormProps = {
   onSubmit: (data: FormSchema) => void;
@@ -69,6 +73,7 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
       startingPoint: '',
       destination: '',
       budget: 1000,
+      currency: 'USD',
       travelers: 1,
       interests: [],
     },
@@ -223,7 +228,7 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
               control={form.control}
               name="travelDates"
               render={({ field }) => (
-                <FormItem className="lg:col-span-2">
+                <FormItem className="lg:col-span-3">
                   <FormLabel>Travel Dates</FormLabel>
                   <Popover>
                     <PopoverTrigger asChild>
@@ -266,42 +271,49 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
                 </FormItem>
               )}
             />
-             <FormField
-                control={form.control}
-                name="budget"
-                render={({ field }) => (
-                  <FormItem className="lg:col-span-2">
-                    <FormLabel>Budget ($)</FormLabel>
-                    <FormControl>
-                      <Input
-                        type="number"
-                        placeholder="e.g., 2000"
-                        {...field}
-                         className="h-12"
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            <Button
-              type="submit"
-              className="w-full h-12 lg:col-span-2"
-              disabled={isSubmitting}
-              size="lg"
-            >
-              {isSubmitting ? (
-                <Loader2 className="h-5 w-5 animate-spin" />
-              ) : (
-                <>
-                  <Wand2 className="mr-2 h-5 w-5" />
-                  Generate
-                </>
-              )}
-            </Button>
+             <div className="lg:col-span-3 flex gap-2 items-end">
+                <FormField
+                  control={form.control}
+                  name="budget"
+                  render={({ field }) => (
+                    <FormItem className="flex-grow">
+                      <FormLabel>Budget</FormLabel>
+                      <FormControl>
+                        <Input
+                          type="number"
+                          placeholder="e.g., 2000"
+                          {...field}
+                          className="h-12"
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="currency"
+                  render={({ field }) => (
+                    <FormItem className="w-28">
+                      <FormLabel>Currency</FormLabel>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger className='h-12'>
+                            <SelectValue placeholder="Currency" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent>
+                          {currencies.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                        </SelectContent>
+                      </Select>>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 lg:grid-cols-10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 lg:grid-cols-12 items-end">
              <FormField
                 control={form.control}
                 name="travelers"
@@ -371,6 +383,21 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
                 )}
               />
             </div>
+            <Button
+              type="submit"
+              className="w-full h-12 lg:col-span-2"
+              disabled={isSubmitting}
+              size="lg"
+            >
+              {isSubmitting ? (
+                <Loader2 className="h-5 w-5 animate-spin" />
+              ) : (
+                <>
+                  <Wand2 className="mr-2 h-5 w-5" />
+                  Generate
+                </>
+              )}
+            </Button>
           </div>
         </form>
       </Form>

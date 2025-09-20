@@ -12,6 +12,7 @@ export const formSchema = z.object({
     { required_error: 'Travel dates are required.' }
   ),
   budget: z.coerce.number().min(1, 'Budget must be greater than 0.'),
+  currency: z.string().default('USD'),
   travelers: z.coerce.number().min(1, 'At least one traveler is required.'),
   interests: z.array(z.string()).min(1, 'Select at least one interest.'),
 });
@@ -50,7 +51,8 @@ const GeneratePersonalizedItineraryInputSchema = z.object({
   startingPoint: z.string().describe('The starting location for the trip.'),
   destination: z.string().describe('The desired travel destination.'),
   travelDates: z.string().describe('The travel dates (e.g., MM/DD/YYYY-MM/DD/YYYY).'),
-  budget: z.number().describe('The budget for the trip in USD.'),
+  budget: z.number().describe('The budget for the trip.'),
+  currency: z.string().describe('The currency for the budget (e.g., USD, EUR).'),
   interests: z
     .string()
     .describe(
