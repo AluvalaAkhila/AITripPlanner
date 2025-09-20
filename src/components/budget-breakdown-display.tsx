@@ -1,8 +1,13 @@
 
 'use client';
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Progress } from '@/components/ui/progress';
+import {
+  Card,
+  CardContent,
+  CardHeader,
+  CardTitle,
+  CardFooter,
+} from '@/components/ui/card';
 import type { BudgetBreakdown } from '@/app/types';
 import {
   DollarSign,
@@ -11,6 +16,14 @@ import {
   UtensilsCrossed,
   Ticket,
 } from 'lucide-react';
+import {
+  PieChart,
+  Pie,
+  Cell,
+  Tooltip,
+  ResponsiveContainer,
+  Legend,
+} from 'recharts';
 
 type BudgetBreakdownProps = {
   breakdown: BudgetBreakdown;
@@ -21,27 +34,37 @@ const categoryInfo = {
   transport: {
     icon: Plane,
     label: 'Transport',
-    color: 'bg-blue-500',
+    color: 'hsl(var(--chart-1))',
   },
   accommodation: {
     icon: Hotel,
     label: 'Accommodation',
-    color: 'bg-purple-500',
+    color: 'hsl(var(--chart-2))',
   },
   activities: {
     icon: Ticket,
     label: 'Activities',
-    color: 'bg-green-500',
+    color: 'hsl(var(--chart-3))',
   },
   food: {
     icon: UtensilsCrossed,
     label: 'Food',
-    color: 'bg-orange-500',
+    color: 'hsl(var(--chart-4))',
   },
 };
 
-export function BudgetBreakdownDisplay({ breakdown, currency }: BudgetBreakdownProps) {
+export function BudgetBreakdownDisplay({
+  breakdown,
+  currency,
+}: BudgetBreakdownProps) {
   const { total, ...categories } = breakdown;
+
+  const chartData = Object.entries(categories).map(([key, value]) => ({
+    name: categoryInfo[key as keyof typeof categoryInfo].label,
+    value: value,
+    color: categoryInfo[key as keyof typeof categoryInfo].color,
+    icon: categoryInfo[key as keyof typeof categoryInfo].icon,
+  }));
 
   const formatCurrency = (value: number) => {
     return new Intl.NumberFormat('en-US', {
@@ -51,6 +74,43 @@ export function BudgetBreakdownDisplay({ breakdown, currency }: BudgetBreakdownP
       maximumFractionDigits: 0,
     }).format(value);
   };
+  
+  const CustomTooltip = ({ active, payload }: any) => {
+    if (active && payload && payload.length) {
+      return (
+        <div className="rounded-lg border bg-background p-2 shadow-sm">
+          <p className="font-bold text-lg">{`${payload[0].name}: ${formatCurrency(payload[0].value)}`}</p>
+          <p className="text-sm text-muted-foreground">{`${((payload[0].value / total) * 100).toFixed(0)}% of total budget`}</p>
+        </div>
+      );
+    }
+    return null;
+  };
+  
+  const CustomLegend = (props: any) => {
+    const { payload } = props;
+    return (
+      <ul className="flex flex-col space-y-2">
+        {
+          payload.map((entry: any, index: number) => {
+            const { value, color } = entry;
+            const item = chartData.find(d => d.name === value);
+            if (!item) return null;
+            const Icon = item.icon;
+            
+            return (
+              <li key={`item-${index}`} className="flex items-center space-x-2 text-sm">
+                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: color }} />
+                <span className="text-muted-foreground">{item.name}:</span>
+                <span className="font-medium">{formatCurrency(item.value)}</span>
+              </li>
+            )
+          })
+        }
+      </ul>
+    );
+  }
+
 
   return (
     <Card>
@@ -60,36 +120,37 @@ export function BudgetBreakdownDisplay({ breakdown, currency }: BudgetBreakdownP
           Budget Overview
         </CardTitle>
       </CardHeader>
-      <CardContent className="space-y-6">
-        <div className="text-center">
-          <p className="text-sm text-muted-foreground">Estimated Total Cost</p>
-          <p className="text-3xl font-bold text-primary">
-            {formatCurrency(total)}
-          </p>
-        </div>
-        <div className="space-y-4">
-          {Object.entries(categories).map(([key, value]) => {
-            const info = categoryInfo[key as keyof typeof categoryInfo];
-            if (!info) return null;
-            const percentage = total > 0 ? (value / total) * 100 : 0;
-            const Icon = info.icon;
-            return (
-              <div key={key}>
-                <div className="flex justify-between items-center mb-1">
-                  <div className="flex items-center gap-2 text-sm">
-                    <Icon className="h-4 w-4 text-muted-foreground" />
-                    <span>{info.label}</span>
-                  </div>
-                  <span className="font-medium text-sm">
-                    {formatCurrency(value)}
-                  </span>
-                </div>
-                <Progress value={percentage} className="h-2 [&>div]:bg-primary" />
-              </div>
-            );
-          })}
+      <CardContent className="space-y-4">
+        <div className="h-56 w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <PieChart>
+              <Tooltip content={<CustomTooltip />} cursor={{ fill: 'hsl(var(--muted))' }} />
+              <Pie
+                data={chartData}
+                dataKey="value"
+                nameKey="name"
+                cx="50%"
+                cy="50%"
+                innerRadius={60}
+                outerRadius={80}
+                paddingAngle={5}
+                stroke="none"
+              >
+                {chartData.map((entry, index) => (
+                  <Cell key={`cell-${index}`} fill={entry.color} />
+                ))}
+              </Pie>
+              <Legend content={<CustomLegend />} />
+            </PieChart>
+          </ResponsiveContainer>
         </div>
       </CardContent>
+       <CardFooter className="flex-col items-start gap-2 text-sm">
+          <div className="flex w-full justify-between font-medium">
+            <span>Estimated Total:</span>
+            <span className="text-lg font-bold text-primary">{formatCurrency(total)}</span>
+          </div>
+        </CardFooter>
     </Card>
   );
 }
