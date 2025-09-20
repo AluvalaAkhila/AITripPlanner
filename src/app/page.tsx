@@ -13,7 +13,7 @@ import type { FormSchema, ItineraryData } from '@/app/types';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { HotelSearchForm } from '@/components/hotel-search-form';
 import { RecommendedHotels } from '@/components/recommended-hotels';
-import { Bus, Hotel, Plane, TrainTrack, Waypoints, Bike, Image as ImageIcon, Shield } from 'lucide-react';
+import { Bus, Hotel, Plane, TrainTrack, Waypoints, Bike, Image as ImageIcon, UserCircle } from 'lucide-react';
 import { PopularDestinations } from '@/components/popular-destinations';
 import { FlightSearchForm } from '@/components/flight-search-form';
 import { TrainSearchForm } from '@/components/train-search-form';
@@ -87,11 +87,9 @@ export default function Home() {
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
       <PageHeader>
-        <Button asChild variant="outline">
-          <Link href="/admin">
-            <Shield className="mr-2 h-4 w-4" />
-            Admin
-          </Link>
+        <Button variant="ghost">
+          <UserCircle className="mr-2 h-5 w-5" />
+          Login
         </Button>
       </PageHeader>
       <main className="flex-1">

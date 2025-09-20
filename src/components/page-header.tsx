@@ -1,6 +1,7 @@
 import { Logo } from '@/components/logo';
 import { Button } from '@/components/ui/button';
-import { Github, UserCircle } from 'lucide-react';
+import { Github, Shield } from 'lucide-react';
+import Link from 'next/link';
 
 export function PageHeader({ children }: { children?: React.ReactNode }) {
   return (
@@ -12,9 +13,11 @@ export function PageHeader({ children }: { children?: React.ReactNode }) {
           <Github className="h-5 w-5" />
           <span className="sr-only">GitHub</span>
         </Button>
-        <Button variant="ghost" size="icon">
-          <UserCircle className="h-6 w-6" />
-          <span className="sr-only">Profile</span>
+        <Button asChild variant="ghost">
+          <Link href="/admin">
+            <Shield className="h-6 w-6" />
+            <span className="sr-only">Admin</span>
+          </Link>
         </Button>
       </div>
     </header>
