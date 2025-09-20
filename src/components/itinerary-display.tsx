@@ -26,6 +26,7 @@ import {
   Star,
   MessageSquare,
   PlaneTakeoff,
+  Landmark,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
@@ -156,6 +157,18 @@ export function ItineraryDisplay({ itinerary, onReset }: ItineraryDisplayProps) 
                   ))}
                 </div>
               </div>
+               {itinerary.formData.spots && itinerary.formData.spots.length > 0 && (
+                 <div className="flex items-start gap-2">
+                    <Landmark className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
+                    <div className="flex flex-wrap gap-2">
+                    {itinerary.formData.spots.map((spot) => (
+                        <Badge key={spot} variant="outline">
+                        {spot}
+                        </Badge>
+                    ))}
+                    </div>
+                 </div>
+               )}
             </CardContent>
           </Card>
 

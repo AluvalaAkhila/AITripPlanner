@@ -30,13 +30,16 @@ import {
   Loader2,
   MapPin,
   Wand2,
+  X,
+  ChevronDown,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { DateRange } from 'react-day-picker';
 import { useState, useCallback, useEffect } from 'react';
 import { useDebounce } from 'use-debounce';
-import { getLocationSuggestions } from '@/app/actions';
+import { getLocationSuggestions, getFamousSpots } from '@/app/actions';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
+import { Badge } from './ui/badge';
 
 const interestsList = [
   'History',
@@ -70,6 +73,9 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
   const [isDestLoading, setIsDestLoading] = useState(false);
   const [showDestSuggestions, setShowDestSuggestions] = useState(false);
 
+  const [famousSpots, setFamousSpots] = useState<string[]>([]);
+  const [isSpotsLoading, setIsSpotsLoading] = useState(false);
+
   const form = useForm<FormSchema>({
     resolver: zodResolver(formSchema),
     defaultValues: {
@@ -79,6 +85,7 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
       currency: 'USD',
       travelers: 1,
       interests: [],
+      spots: [],
     },
   });
 
@@ -108,14 +115,37 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
     loadingSetter(false);
   }, []);
 
+  const handleFetchFamousSpots = useCallback(async (destination: string) => {
+    if (destination.length < 3) {
+      setFamousSpots([]);
+      form.setValue('spots', []);
+      return;
+    }
+    setIsSpotsLoading(true);
+    const { spots } = await getFamousSpots(destination);
+    setFamousSpots(spots || []);
+    setIsSpotsLoading(false);
+  }, [form]);
+
   const [debouncedFetchStart] = useDebounce((query: string) => fetchSuggestions(query, setStartSuggestions, setIsStartLoading, setShowStartSuggestions), 300);
-  const [debouncedFetchDest] = useDebounce((query: string) => fetchSuggestions(query, setDestSuggestions, setIsDestLoading, setShowDestSuggestions), 300);
+  const [debouncedFetchDest] = useDebounce((query: string) => {
+    fetchSuggestions(query, setDestSuggestions, setIsDestLoading, setShowDestSuggestions);
+    handleFetchFamousSpots(query);
+  }, 500);
+
+  const watchDestination = form.watch('destination');
+
+  useEffect(() => {
+    if(watchDestination) {
+        handleFetchFamousSpots(watchDestination);
+    }
+  }, []);
 
   return (
     <div className="w-full max-w-5xl animate-in fade-in-50 duration-500">
        <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 rounded-2xl border bg-card p-6 shadow-lg">
-          <div className="grid grid-cols-1 gap-4 items-end sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-4 items-start sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-12">
             <FormField
               control={form.control}
               name="startingPoint"
@@ -136,7 +166,10 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
                               field.onChange(e);
                               debouncedFetchStart(e.target.value);
                             }}
-                            onBlur={() => setTimeout(() => setShowStartSuggestions(false), 200)}
+                            onBlur={() => {
+                                field.onBlur();
+                                setTimeout(() => setShowStartSuggestions(false), 200)
+                            }}
                             autoComplete="off"
                             className="h-12"
                           />
@@ -191,7 +224,10 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
                               field.onChange(e);
                               debouncedFetchDest(e.target.value);
                             }}
-                            onBlur={() => setTimeout(() => setShowDestSuggestions(false), 200)}
+                             onBlur={() => {
+                                field.onBlur();
+                                setTimeout(() => setShowDestSuggestions(false), 200)
+                            }}
                             autoComplete="off"
                             className="h-12"
                           />
@@ -213,6 +249,7 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
                              form.setValue('destination', suggestion);
                              setDestSuggestions([]);
                              setShowDestSuggestions(false);
+                             handleFetchFamousSpots(suggestion);
                           }}
                         >
                           <MapPin className="h-4 w-4 text-muted-foreground" />
@@ -298,7 +335,7 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
                   name="currency"
                   render={({ field }) => (
                     <FormItem className="w-28 flex-shrink-0">
-                      <FormLabel>Currency</FormLabel>
+                      <FormLabel>&nbsp;</FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                           <SelectTrigger className='h-12'>
@@ -315,7 +352,59 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
                 />
               </div>
           </div>
-
+            {(famousSpots.length > 0 || isSpotsLoading) && (
+                 <FormField
+                    control={form.control}
+                    name="spots"
+                    render={({ field }) => (
+                        <FormItem>
+                            <FormLabel>Famous Spots (Optional)</FormLabel>
+                            <FormDescription>Select specific spots you want to visit.</FormDescription>
+                            <Popover>
+                                <PopoverTrigger asChild>
+                                    <FormControl>
+                                    <Button variant="outline" className="w-full justify-start font-normal h-auto min-h-12">
+                                        <div className="flex flex-wrap gap-2 items-center">
+                                            {field.value?.length ? (
+                                                field.value.map(spot => <Badge key={spot} variant="secondary">{spot}</Badge>)
+                                            ) : (
+                                                <span>Select famous spots</span>
+                                            )}
+                                        </div>
+                                        <ChevronDown className="ml-auto h-4 w-4 shrink-0 opacity-50" />
+                                    </Button>
+                                    </FormControl>
+                                </PopoverTrigger>
+                                 <PopoverContent className="w-[--radix-popover-trigger-width] p-0">
+                                    {isSpotsLoading ? (
+                                        <div className="flex items-center justify-center p-4">
+                                            <Loader2 className="h-5 w-5 animate-spin" />
+                                        </div>
+                                    ) : (
+                                        <div className="space-y-1 p-1">
+                                            {famousSpots.map(spot => (
+                                                 <label key={spot} className="flex items-center gap-2 p-2 rounded-md cursor-pointer hover:bg-muted">
+                                                    <Checkbox
+                                                        checked={field.value?.includes(spot)}
+                                                        onCheckedChange={(checked) => {
+                                                            const newValue = checked
+                                                                ? [...(field.value || []), spot]
+                                                                : field.value?.filter(v => v !== spot);
+                                                            field.onChange(newValue);
+                                                        }}
+                                                    />
+                                                    <span>{spot}</span>
+                                                </label>
+                                            ))}
+                                        </div>
+                                    )}
+                                </PopoverContent>
+                            </Popover>
+                            <FormMessage />
+                        </FormItem>
+                    )}
+                 />
+            )}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 lg:grid-cols-12 items-end">
              <FormField
                 control={form.control}
@@ -407,5 +496,3 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
     </div>
   );
 }
-
-    

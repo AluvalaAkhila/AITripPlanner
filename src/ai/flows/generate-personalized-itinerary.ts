@@ -23,8 +23,9 @@ const GeneratePersonalizedItineraryInputSchema = z.object({
   interests: z
     .string()
     .describe(
-      'A comma-separated list of interests (e.g., history, art, nature, food).'
+      'A comma-separated list of general interests (e.g., history, art, nature, food).'
     ),
+    spots: z.string().optional().describe('A comma-separated list of specific spots or landmarks the user wants to visit.'),
 });
 
 const AccommodationSchema = z.object({
@@ -66,12 +67,15 @@ User's trip details:
 - Destination: {{{destination}}}
 - Travel Dates: {{{travelDates}}}
 - Budget: {{{budget}}} {{{currency}}}
-- Interests: {{{interests}}}
+- General Interests: {{{interests}}}
+{{#if spots}}- Specific spots to visit: {{{spots}}}{{/if}}
 
 Your task:
-1. Create a detailed day-by-day itinerary. Include suggested activities and estimated costs for each. The first day should include travel from the starting point to the destination. Recommend the most sensible mode of transport (flight, train, etc.) based on distance and budget, and factor its cost into the day's plan.
-2. The activities for each day should be a single string with newlines for spacing.
-3. Suggest 3-5 accommodation options (hotels or resorts) that fit the user's budget. For each accommodation, provide:
+1. Create a detailed day-by-day itinerary.
+2. The first day should include travel from the starting point to the destination. Recommend the most sensible mode of transport (flight, train, etc.) based on distance and budget, and factor its cost into the day's plan.
+3. If the user has specified spots to visit, you MUST prioritize including them in the itinerary. Build the rest of the activities around these selected spots, considering their locations and typical visit durations.
+4. The activities for each day should be a single string with newlines for spacing.
+5. Suggest 3-5 accommodation options (hotels or resorts) that fit the user's budget. For each accommodation, provide:
     - Name
     - Area/neighborhood
     - Distance from city center
@@ -96,3 +100,4 @@ const generatePersonalizedItineraryFlow = ai.defineFlow(
     return output!;
   }
 );
+

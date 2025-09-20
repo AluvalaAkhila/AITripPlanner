@@ -20,10 +20,14 @@ import {
   discoverLocationByImage,
 } from '@/ai/flows/discover-location-by-image';
 import {
+    getFamousSpots as getFamousSpotsFlow,
+} from '@/ai/flows/get-famous-spots';
+import {
   formSchema,
   type FormSchema,
   type GeneratePersonalizedItineraryInput,
   type ItineraryData,
+  type GetFamousSpotsInput,
 } from '@/app/types';
 import { format } from 'date-fns';
 
@@ -37,7 +41,7 @@ export async function generateItineraryAction(
     return { error: `${firstError.path.join('.')}: ${firstError.message}` };
   }
 
-  const { startingPoint, destination, travelDates, budget, currency, interests } = validatedFields.data;
+  const { startingPoint, destination, travelDates, budget, currency, interests, spots } = validatedFields.data;
 
   const aiInput: GeneratePersonalizedItineraryInput = {
     startingPoint,
@@ -49,6 +53,7 @@ export async function generateItineraryAction(
     budget,
     currency,
     interests: interests.join(', '),
+    spots: spots?.join(', '),
   };
 
   try {
@@ -129,4 +134,20 @@ export async function discoverLocationAction(
     console.error(error);
     return { error: 'Failed to identify location from image.' };
   }
+}
+
+export async function getFamousSpots(
+    destination: string
+): Promise<{ spots?: string[]; error?: string}> {
+    if(!destination) {
+        return { spots: [] };
+    }
+    try {
+        const input: GetFamousSpotsInput = { destination };
+        const result = await getFamousSpotsFlow(input);
+        return { spots: result.spots };
+    } catch (error) {
+        console.error(error);
+        return { error: 'Failed to get famous spots.' };
+    }
 }

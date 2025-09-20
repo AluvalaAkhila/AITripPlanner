@@ -15,6 +15,7 @@ export const formSchema = z.object({
   currency: z.string().default('USD'),
   travelers: z.coerce.number().min(1, 'At least one traveler is required.'),
   interests: z.array(z.string()).min(1, 'Select at least one interest.'),
+  spots: z.array(z.string()).optional(),
 });
 
 export type FormSchema = z.infer<typeof formSchema>;
@@ -58,6 +59,7 @@ const GeneratePersonalizedItineraryInputSchema = z.object({
     .describe(
       'A comma-separated list of interests (e.g., history, art, nature, food).'
     ),
+    spots: z.string().optional().describe('A comma-separated list of specific spots or landmarks the user wants to visit.'),
 });
 
 export type GeneratePersonalizedItineraryInput = z.infer<
@@ -90,3 +92,13 @@ const SummarizeItineraryOptionsOutputSchema = z.object({
   ).describe('An array of summaries, one for each itinerary option.'),
 });
 export type SummarizeItineraryOptionsOutput = z.infer<typeof SummarizeItineraryOptionsOutputSchema>;
+
+export const GetFamousSpotsInputSchema = z.object({
+  destination: z.string().describe('The city and country for which to find famous spots.'),
+});
+export type GetFamousSpotsInput = z.infer<typeof GetFamousSpotsInputSchema>;
+
+export const GetFamousSpotsOutputSchema = z.object({
+  spots: z.array(z.string()).describe('A list of up to 10 famous landmarks or attractions in the given destination.'),
+});
+export type GetFamousSpotsOutput = z.infer<typeof GetFamousSpotsOutputSchema>;
