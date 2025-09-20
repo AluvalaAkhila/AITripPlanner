@@ -27,6 +27,7 @@ const GeneratePersonalizedItineraryInputSchema = z.object({
     ),
     spots: z.string().optional().describe('A comma-separated list of specific spots or landmarks the user wants to visit.'),
     feedback: z.string().optional().describe('User feedback on a previously generated itinerary to guide regeneration.'),
+    language: z.string().optional().describe('The language to generate the itinerary in (e.g., "en", "es", "fr").'),
 });
 
 const AccommodationSchema = z.object({
@@ -62,6 +63,10 @@ const prompt = ai.definePrompt({
   input: {schema: GeneratePersonalizedItineraryInputSchema},
   output: {schema: GeneratePersonalizedItineraryOutputSchema},
   prompt: `You are an expert travel planner. Generate a personalized itinerary for a user.
+{{#if language}}
+You MUST generate the entire response in the user's specified language: {{{language}}}. This includes all itinerary details, accommodation suggestions, and any other text.
+{{/if}}
+
 {{#if feedback}}
 The user has provided the following feedback on the previous itinerary. You MUST revise the plan based on these suggestions.
 Feedback: {{{feedback}}}

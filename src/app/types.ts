@@ -62,6 +62,7 @@ const GeneratePersonalizedItineraryInputSchema = z.object({
     ),
     spots: z.string().optional().describe('A comma-separated list of specific spots or landmarks the user wants to visit.'),
     feedback: z.string().optional().describe('User feedback on a previously generated itinerary to guide regeneration.'),
+    language: z.string().optional().describe('The language to generate the itinerary in (e.g., "en", "es", "fr").'),
 });
 
 export type GeneratePersonalizedItineraryInput = z.infer<

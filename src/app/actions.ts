@@ -30,9 +30,11 @@ import {
   type GetFamousSpotsInput,
 } from '@/app/types';
 import { format } from 'date-fns';
+import type { Locale } from '@/get-dictionary';
 
 export async function generateItineraryAction(
-  data: unknown
+  data: unknown,
+  lang: Locale
 ): Promise<{ itinerary?: ItineraryData; formData?: FormSchema; error?: string }> {
   const validatedFields = formSchema.safeParse(data);
 
@@ -55,6 +57,7 @@ export async function generateItineraryAction(
     interests: interests?.join(', ') || 'General Sightseeing',
     spots: spots?.join(', '),
     feedback,
+    language: lang,
   };
 
   try {

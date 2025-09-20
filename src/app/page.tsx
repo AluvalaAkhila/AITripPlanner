@@ -48,7 +48,7 @@ export default function Home() {
     setItinerary(null);
     setShowBookingForm(false);
     try {
-      const result = await generateItineraryAction(data);
+      const result = await generateItineraryAction(data, lang);
       if (result.error) {
         toast({
           variant: 'destructive',
@@ -78,7 +78,7 @@ export default function Home() {
     setIsLoading(true);
     // Don't clear the itinerary so the old one is visible while regenerating
     try {
-      const result = await generateItineraryAction(data);
+      const result = await generateItineraryAction(data, lang);
       if (result.error) {
         toast({
           variant: 'destructive',
