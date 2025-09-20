@@ -60,6 +60,7 @@ export default function Home() {
         setItinerary({
           content: result.itinerary.content,
           accommodations: result.itinerary.accommodations,
+          budgetBreakdown: result.itinerary.budgetBreakdown,
           formData: result.formData,
         });
       }
@@ -89,6 +90,7 @@ export default function Home() {
         setItinerary({
           content: result.itinerary.content,
           accommodations: result.itinerary.accommodations,
+          budgetBreakdown: result.itinerary.budgetBreakdown,
           formData: result.formData,
         });
       }

@@ -35,6 +35,7 @@ import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
 import { Textarea } from './ui/textarea';
 import { useState } from 'react';
+import { BudgetBreakdownDisplay } from './budget-breakdown-display';
 
 type ItineraryDisplayProps = {
   itinerary: ItineraryData;
@@ -210,6 +211,10 @@ export function ItineraryDisplay({ itinerary, onReset, onProceedToBooking, onReg
                )}
             </CardContent>
           </Card>
+
+          {itinerary.budgetBreakdown && (
+            <BudgetBreakdownDisplay breakdown={itinerary.budgetBreakdown} currency={itinerary.formData.currency} />
+          )}
 
           {itinerary.accommodations && itinerary.accommodations.length > 0 && (
             <Card>

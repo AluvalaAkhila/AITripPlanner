@@ -63,10 +63,11 @@ export async function generateItineraryAction(
   try {
     const result = await generatePersonalizedItinerary(aiInput);
     return {
-      itinerary: { 
-        content: result.itinerary, 
+      itinerary: {
+        content: result.itinerary,
         accommodations: result.accommodations,
-        formData: validatedFields.data 
+        budgetBreakdown: result.budgetBreakdown,
+        formData: validatedFields.data,
       },
       formData: validatedFields.data,
     };

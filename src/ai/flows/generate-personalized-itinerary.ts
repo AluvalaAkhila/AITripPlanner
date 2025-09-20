@@ -46,9 +46,18 @@ const ItineraryDaySchema = z.object({
   activities: z.string().describe("A detailed breakdown of the activities planned for the day, written as a single paragraph with newlines for spacing between activities."),
 });
 
+const BudgetBreakdownSchema = z.object({
+    total: z.number().describe('The estimated total cost of the trip.'),
+    transport: z.number().describe('Estimated cost for transportation (flights, trains, etc.).'),
+    accommodation: z.number().describe('Estimated cost for accommodation.'),
+    activities: z.number().describe('Estimated cost for activities and sightseeing.'),
+    food: z.number().describe('Estimated cost for food and dining.'),
+});
+
 const GeneratePersonalizedItineraryOutputSchema = z.object({
   itinerary: z.array(ItineraryDaySchema).describe('A detailed, day-by-day personalized itinerary.'),
   accommodations: z.array(AccommodationSchema).describe('A list of accommodation suggestions.'),
+  budgetBreakdown: BudgetBreakdownSchema.describe('An estimated breakdown of the trip costs.'),
 });
 
 
@@ -80,23 +89,22 @@ User's trip details:
 - General Interests: {{{interests}}}
 {{#if spots}}- Specific spots to visit: {{{spots}}}{{/if}}
 
-Your task:
-1. Create a detailed day-by-day itinerary.
-2. The first day should include travel from the starting point to the destination. Recommend the most sensible mode of transport (flight, train, etc.) based on distance and budget, and factor its cost into the day's plan.
-3. If the user has specified spots to visit, you MUST prioritize including them in the itinerary. Build the rest of the activities around these selected spots, considering their locations and typical visit durations.
-4. The activities for each day should be a single string with newlines for spacing.
-5. Suggest 3-5 accommodation options (hotels or resorts) that fit the user's budget. For each accommodation, provide:
-    - Name
-    - Area/neighborhood
-    - Distance from city center
-    - Rating (1-5)
-    - A short, one-sentence review summary
-    - A placeholder image URL from https://picsum.photos/seed/<seed>/400/300 (use a different random seed for each hotel)
-    - A 1-2 word hint for a real image search.
+Your tasks:
+1.  **Create a detailed day-by-day itinerary.**
+    - The first day must include travel from the starting point to the destination. Recommend the most sensible mode of transport (flight, train, etc.) based on distance and budget.
+    - If the user has specified spots to visit, you MUST prioritize including them in the itinerary. Build the rest of the activities around these selected spots.
+    - The activities for each day should be a single string with newlines for spacing.
 
-Ensure the total estimated cost of the trip, including travel from the starting point, activities, and accommodations, aligns with the user's budget.
+2.  **Suggest 3-5 accommodation options** that fit the user's budget. For each, provide:
+    - Name, Area, Distance from city center, Rating (1-5), a one-sentence review summary, a placeholder image URL from https://picsum.photos/seed/<seed>/400/300 (use a different random seed for each), and a 1-2 word image hint.
 
-Itinerary:`,
+3.  **Provide a budget breakdown.**
+    - Estimate the costs for the following categories: Transport, Accommodation, Activities, and Food.
+    - The sum of these categories should be the 'total' field.
+    - Ensure the 'total' estimated cost aligns with the user's overall budget.
+
+Return a complete response with the itinerary, accommodation suggestions, and the budget breakdown.
+`,
 });
 
 const generatePersonalizedItineraryFlow = ai.defineFlow(

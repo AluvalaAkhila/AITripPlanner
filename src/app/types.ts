@@ -37,15 +37,23 @@ const ItineraryDaySchema = z.object({
   activities: z.string(),
 });
 
+const BudgetBreakdownSchema = z.object({
+  total: z.number(),
+  transport: z.number(),
+  accommodation: z.number(),
+  activities: z.number(),
+  food: z.number(),
+});
+
 export type ItineraryDay = z.infer<typeof ItineraryDaySchema>;
-
-
 export type Accommodation = z.infer<typeof AccommodationSchema>;
+export type BudgetBreakdown = z.infer<typeof BudgetBreakdownSchema>;
 
 
 export type ItineraryData = {
   content: ItineraryDay[];
   accommodations: Accommodation[];
+  budgetBreakdown: BudgetBreakdown;
   formData: FormSchema;
 };
 
@@ -72,6 +80,7 @@ export type GeneratePersonalizedItineraryInput = z.infer<
 const GeneratePersonalizedItineraryOutputSchema = z.object({
   itinerary: z.array(ItineraryDaySchema).describe('A detailed, day-by-day personalized itinerary.'),
   accommodations: z.array(AccommodationSchema).describe('A list of accommodation suggestions.'),
+  budgetBreakdown: BudgetBreakdownSchema.describe('An estimated breakdown of the trip costs.'),
 });
 
 export type GeneratePersonalizedItineraryOutput = z.infer<
