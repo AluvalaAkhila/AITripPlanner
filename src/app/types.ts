@@ -2,6 +2,7 @@
 import { z } from 'zod';
 
 export const formSchema = z.object({
+  startingPoint: z.string().min(1, 'Starting point is required.'),
   destination: z.string().min(1, 'Destination is required.'),
   travelDates: z.object(
     {
@@ -46,6 +47,7 @@ export type ItineraryData = {
 };
 
 const GeneratePersonalizedItineraryInputSchema = z.object({
+  startingPoint: z.string().describe('The starting location for the trip.'),
   destination: z.string().describe('The desired travel destination.'),
   travelDates: z.string().describe('The travel dates (e.g., MM/DD/YYYY-MM/DD/YYYY).'),
   budget: z.number().describe('The budget for the trip in USD.'),

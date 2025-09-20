@@ -25,7 +25,7 @@ import {
   MapPin,
   Star,
   MessageSquare,
-  Route,
+  PlaneTakeoff,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
@@ -123,6 +123,12 @@ export function ItineraryDisplay({ itinerary, onReset }: ItineraryDisplayProps) 
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
+               <div className="flex items-center gap-2">
+                <PlaneTakeoff className="h-5 w-5 text-primary" />
+                <span>
+                  From {itinerary.formData.startingPoint}
+                </span>
+              </div>
               <div className="flex items-center gap-2">
                 <Calendar className="h-5 w-5 text-primary" />
                 <span>

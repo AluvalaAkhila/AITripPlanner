@@ -37,9 +37,10 @@ export async function generateItineraryAction(
     return { error: `${firstError.path.join('.')}: ${firstError.message}` };
   }
 
-  const { destination, travelDates, budget, interests } = validatedFields.data;
+  const { startingPoint, destination, travelDates, budget, interests } = validatedFields.data;
 
   const aiInput: GeneratePersonalizedItineraryInput = {
+    startingPoint,
     destination,
     travelDates: `${format(travelDates.from, 'MM/dd/yyyy')} - ${format(
       travelDates.to,

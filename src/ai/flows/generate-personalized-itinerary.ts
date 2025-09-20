@@ -13,6 +13,7 @@ import {z} from 'genkit';
 import type { GeneratePersonalizedItineraryInput, GeneratePersonalizedItineraryOutput } from '@/app/types';
 
 const GeneratePersonalizedItineraryInputSchema = z.object({
+  startingPoint: z.string().describe('The starting location for the trip.'),
   destination: z.string().describe('The desired travel destination.'),
   travelDates: z
     .string()
@@ -57,9 +58,28 @@ const prompt = ai.definePrompt({
   name: 'generatePersonalizedItineraryPrompt',
   input: {schema: GeneratePersonalizedItineraryInputSchema},
   output: {schema: GeneratePersonalizedItineraryOutputSchema},
-  prompt: `You are an expert travel planner. Generate a personalized itinerary for a user based on their destination, travel dates, budget, and interests.  The budget is {{{budget}}} USD. The destination is {{{destination}}}. The travel dates are {{{travelDates}}}. The user's interests are {{{interests}}}.  Provide a detailed day-by-day itinerary with suggested activities and estimated costs for each activity. The activities for each day should be a single string with newlines.
+  prompt: `You are an expert travel planner. Generate a personalized itinerary for a user.
 
-Also, provide a list of 3-5 accommodation suggestions (hotels or resorts) that fit the user's budget. For each accommodation, include its name, the area/neighborhood, distance from the city center, a rating out of 5, a short one-sentence review summary, a placeholder image URL from https://picsum.photos/seed/<seed>/400/300 (use a different random seed for each hotel), and a 1-2 word hint for a real image search.
+User's trip details:
+- Starting Point: {{{startingPoint}}}
+- Destination: {{{destination}}}
+- Travel Dates: {{{travelDates}}}
+- Budget: {{{budget}}} USD
+- Interests: {{{interests}}}
+
+Your task:
+1. Create a detailed day-by-day itinerary. Include suggested activities and estimated costs for each. The first day should include travel from the starting point to the destination. Recommend the most sensible mode of transport (flight, train, etc.) based on distance and budget, and factor its cost into the day's plan.
+2. The activities for each day should be a single string with newlines for spacing.
+3. Suggest 3-5 accommodation options (hotels or resorts) that fit the user's budget. For each accommodation, provide:
+    - Name
+    - Area/neighborhood
+    - Distance from city center
+    - Rating (1-5)
+    - A short, one-sentence review summary
+    - A placeholder image URL from https://picsum.photos/seed/<seed>/400/300 (use a different random seed for each hotel)
+    - A 1-2 word hint for a real image search.
+
+Ensure the total estimated cost of the trip, including travel from the starting point, activities, and accommodations, aligns with the user's budget.
 
 Itinerary:`,
 });
