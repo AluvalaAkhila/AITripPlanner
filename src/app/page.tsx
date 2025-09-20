@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import Link from 'next/link';
 import { ItineraryForm } from '@/components/itinerary-form';
 import { ItineraryDisplay } from '@/components/itinerary-display';
 import { LoadingAnimation } from '@/components/loading-animation';
@@ -11,7 +12,7 @@ import type { FormSchema, ItineraryData } from '@/app/types';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { HotelSearchForm } from '@/components/hotel-search-form';
 import { RecommendedHotels } from '@/components/recommended-hotels';
-import { Bus, Hotel, Plane, TrainTrack, Waypoints, Bike, Image as ImageIcon } from 'lucide-react';
+import { Bus, Hotel, Plane, TrainTrack, Waypoints, Bike, Image as ImageIcon, Shield } from 'lucide-react';
 import { PopularDestinations } from '@/components/popular-destinations';
 import { FlightSearchForm } from '@/components/flight-search-form';
 import { TrainSearchForm } from '@/components/train-search-form';
@@ -19,6 +20,7 @@ import { BusSearchForm } from '@/components/bus-search-form';
 import { AirlineLogos } from '@/components/airline-logos';
 import { BikeSearchForm } from '@/components/bike-search-form';
 import { DiscoverByImage } from '@/components/discover-by-image';
+import { Button } from '@/components/ui/button';
 
 
 export default function Home() {
@@ -70,7 +72,14 @@ export default function Home() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <PageHeader />
+      <PageHeader>
+        <Button asChild variant="outline">
+          <Link href="/admin">
+            <Shield className="mr-2 h-4 w-4" />
+            Admin
+          </Link>
+        </Button>
+      </PageHeader>
       <main className="flex-1">
         {isLoading && <LoadingAnimation />}
         <div className="container mx-auto px-4 py-8">
