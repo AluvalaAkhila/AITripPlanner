@@ -27,6 +27,7 @@ import {
   MessageSquare,
   PlaneTakeoff,
   Landmark,
+  FileText,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
@@ -35,9 +36,10 @@ import { Badge } from '@/components/ui/badge';
 type ItineraryDisplayProps = {
   itinerary: ItineraryData;
   onReset: () => void;
+  onProceedToBooking: () => void;
 };
 
-export function ItineraryDisplay({ itinerary, onReset }: ItineraryDisplayProps) {
+export function ItineraryDisplay({ itinerary, onReset, onProceedToBooking }: ItineraryDisplayProps) {
   const { toast } = useToast();
   const mapImage = PlaceHolderImages.find((img) => img.id === 'map');
 
@@ -64,8 +66,11 @@ export function ItineraryDisplay({ itinerary, onReset }: ItineraryDisplayProps) 
           <Button onClick={onReset} variant="outline">
             <ArrowLeft className="mr-2" /> Plan Another Trip
           </Button>
-          <Button onClick={handleShare}>
+          <Button onClick={handleShare} variant="outline">
             <Share2 className="mr-2" /> Share
+          </Button>
+           <Button onClick={onProceedToBooking}>
+            <FileText className="mr-2" /> Proceed to Booking
           </Button>
         </div>
       </div>
@@ -150,7 +155,7 @@ export function ItineraryDisplay({ itinerary, onReset }: ItineraryDisplayProps) 
               <div className="flex items-center gap-2">
                 <Sparkles className="h-5 w-5 text-primary" />
                 <div className="flex flex-wrap gap-2">
-                  {itinerary.formData.interests.map((interest) => (
+                  {itinerary.formData.interests?.map((interest) => (
                     <Badge key={interest} variant="secondary">
                       {interest}
                     </Badge>

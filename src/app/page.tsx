@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState } from 'react';
@@ -21,6 +22,7 @@ import { AirlineLogos } from '@/components/airline-logos';
 import { BikeSearchForm } from '@/components/bike-search-form';
 import { DiscoverByImage } from '@/components/discover-by-image';
 import { Button } from '@/components/ui/button';
+import { BookingForm } from '@/components/booking-form';
 
 
 export default function Home() {
@@ -29,10 +31,12 @@ export default function Home() {
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState('planner');
   const [plannerFormData, setPlannerFormData] = useState<Partial<FormSchema>>({});
+  const [showBookingForm, setShowBookingForm] = useState(false);
 
   const handleFormSubmit = async (data: any) => {
     setIsLoading(true);
     setItinerary(null);
+    setShowBookingForm(false);
     try {
       const result = await generateItineraryAction(data);
       if (result.error) {
@@ -63,12 +67,22 @@ export default function Home() {
   const handleReset = () => {
     setItinerary(null);
     setPlannerFormData({});
+    setShowBookingForm(false);
   };
 
   const handleSelectDestination = (destination: string) => {
     setPlannerFormData((prev) => ({ ...prev, destination }));
     setActiveTab('planner');
   };
+  
+  const handleProceedToBooking = () => {
+      setShowBookingForm(true);
+  }
+
+  const handleBackToItinerary = () => {
+      setShowBookingForm(false);
+  }
+
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
@@ -84,7 +98,18 @@ export default function Home() {
         {isLoading && <LoadingAnimation />}
         <div className="container mx-auto px-4 py-8">
           {itinerary ? (
-            <ItineraryDisplay itinerary={itinerary} onReset={handleReset} />
+            showBookingForm ? (
+                <BookingForm 
+                    itineraryData={itinerary} 
+                    onBack={handleBackToItinerary}
+                />
+            ) : (
+                <ItineraryDisplay 
+                    itinerary={itinerary} 
+                    onReset={handleReset}
+                    onProceedToBooking={handleProceedToBooking}
+                />
+            )
           ) : (
             <Tabs value={activeTab} onValueChange={setActiveTab} className="mx-auto max-w-5xl">
               <TabsList className="mb-8 grid w-full grid-cols-3 sm:grid-cols-4 md:grid-cols-7">
