@@ -1,14 +1,16 @@
+
 {
   "header": {
     "login": "Connexion"
   },
   "tabs": {
     "planner": "Planificateur",
-    "hotels": "Hôtels",
+    "stays": "Séjours",
     "flights": "Vols",
     "trains": "Trains",
     "buses": "Bus",
     "bikes": "Vélos",
-    "discovery": "Découverte"
+    "discovery": "Découverte",
+    "emergency": "Urgence"
   }
 }

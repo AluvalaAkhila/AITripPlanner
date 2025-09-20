@@ -8,3 +8,4 @@ import '@/ai/flows/train-station-autocomplete.ts';
 import '@/ai/flows/airport-autocomplete.ts';
 import '@/ai/flows/discover-location-by-image.ts';
 import '@/ai/flows/get-famous-spots.ts';
+import '@/ai/flows/get-emergency-contacts.ts';

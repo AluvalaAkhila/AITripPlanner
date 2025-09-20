@@ -1,14 +1,16 @@
+
 {
   "header": {
     "login": "लॉग इन करें"
   },
   "tabs": {
     "planner": "योजनाकार",
-    "hotels": "होटल",
+    "stays": "रहना",
     "flights": "उड़ानें",
     "trains": "ट्रेनें",
     "buses": "बसें",
     "bikes": "बाइक",
-    "discovery": "खोज"
+    "discovery": "खोज",
+    "emergency": "आपातकालीन"
   }
 }

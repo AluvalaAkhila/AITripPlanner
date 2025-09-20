@@ -1,14 +1,16 @@
+
 {
   "header": {
     "login": "Login"
   },
   "tabs": {
     "planner": "Planner",
-    "hotels": "Hotels",
+    "stays": "Stays",
     "flights": "Flights",
     "trains": "Trains",
     "buses": "Buses",
     "bikes": "Bikes",
-    "discovery": "Discovery"
+    "discovery": "Discovery",
+    "emergency": "Emergency"
   }
 }

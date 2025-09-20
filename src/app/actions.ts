@@ -23,14 +23,20 @@ import {
     getFamousSpots as getFamousSpotsFlow,
 } from '@/ai/flows/get-famous-spots';
 import {
+    getEmergencyContacts as getEmergencyContactsFlow,
+} from '@/ai/flows/get-emergency-contacts';
+import {
   formSchema,
   type FormSchema,
   type GeneratePersonalizedItineraryInput,
   type ItineraryData,
   type GetFamousSpotsInput,
+  type GetEmergencyContactsInput,
+  type GetEmergencyContactsOutput,
 } from '@/app/types';
 import { format } from 'date-fns';
-import type { Locale } from '@/get-dictionary';
+import type { Locale } from '../get-dictionary';
+
 
 export async function generateItineraryAction(
   data: unknown,
@@ -43,7 +49,7 @@ export async function generateItineraryAction(
     return { error: `${firstError.path.join('.')}: ${firstError.message}` };
   }
 
-  const { startingPoint, destination, travelDates, budget, currency, interests, spots, feedback } = validatedFields.data;
+  const { startingPoint, destination, travelDates, budget, currency, interests, spots, feedback, travelers } = validatedFields.data;
 
   const aiInput: GeneratePersonalizedItineraryInput = {
     startingPoint,
@@ -67,7 +73,7 @@ export async function generateItineraryAction(
         content: result.itinerary,
         accommodations: result.accommodations,
         budgetBreakdown: result.budgetBreakdown,
-        formData: validatedFields.data,
+        formData: {...validatedFields.data, travelers},
       },
       formData: validatedFields.data,
     };
@@ -155,4 +161,20 @@ export async function getFamousSpots(
         console.error(error);
         return { error: 'Failed to get famous spots.' };
     }
+}
+
+export async function getEmergencyContacts(
+  location: string
+): Promise<{ contacts?: GetEmergencyContactsOutput; error?: string }> {
+  if (!location) {
+    return { error: 'Location is required.' };
+  }
+  try {
+    const input: GetEmergencyContactsInput = { location };
+    const result = await getEmergencyContactsFlow(input);
+    return { contacts: result };
+  } catch (error) {
+    console.error(error);
+    return { error: 'Failed to get emergency contacts.' };
+  }
 }

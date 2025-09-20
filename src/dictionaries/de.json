@@ -5,11 +5,12 @@
   },
   "tabs": {
     "planner": "Planer",
-    "hotels": "Hotels",
+    "stays": "Aufenthalte",
     "flights": "Flüge",
     "trains": "Züge",
     "buses": "Busse",
     "bikes": "Fahrräder",
-    "discovery": "Entdeckung"
+    "discovery": "Entdeckung",
+    "emergency": "Notfall"
   }
 }

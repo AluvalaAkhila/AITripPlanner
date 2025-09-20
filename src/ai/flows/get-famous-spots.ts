@@ -8,16 +8,12 @@
 
 import { ai } from '@/ai/genkit';
 import { z } from 'zod';
-
-const GetFamousSpotsInputSchema = z.object({
-  destination: z.string().describe('The city and country for which to find famous spots.'),
-});
-export type GetFamousSpotsInput = z.infer<typeof GetFamousSpotsInputSchema>;
-
-const GetFamousSpotsOutputSchema = z.object({
-  spots: z.array(z.string()).describe('A list of up to 10 famous landmarks or attractions in the given destination.'),
-});
-export type GetFamousSpotsOutput = z.infer<typeof GetFamousSpotsOutputSchema>;
+import {
+  GetFamousSpotsInputSchema,
+  GetFamousSpotsOutputSchema,
+  type GetFamousSpotsInput,
+  type GetFamousSpotsOutput,
+} from '@/app/types';
 
 
 export async function getFamousSpots(

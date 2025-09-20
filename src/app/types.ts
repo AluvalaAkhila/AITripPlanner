@@ -1,4 +1,3 @@
-
 import { z } from 'zod';
 
 export const formSchema = z.object({
@@ -65,6 +64,7 @@ const GeneratePersonalizedItineraryInputSchema = z.object({
   currency: z.string().describe('The currency for the budget (e.g., USD, EUR).'),
   interests: z
     .string()
+    .optional()
     .describe(
       'A comma-separated list of interests (e.g., history, art, nature, food).'
     ),
@@ -114,3 +114,22 @@ export const GetFamousSpotsOutputSchema = z.object({
   spots: z.array(z.string()).describe('A list of up to 10 famous landmarks or attractions in the given destination.'),
 });
 export type GetFamousSpotsOutput = z.infer<typeof GetFamousSpotsOutputSchema>;
+
+
+export const GetEmergencyContactsInputSchema = z.object({
+  location: z
+    .string()
+    .describe('The city and country for which to find emergency contacts.'),
+});
+export type GetEmergencyContactsInput = z.infer<
+  typeof GetEmergencyContactsInputSchema
+>;
+
+export const GetEmergencyContactsOutputSchema = z.object({
+  police: z.string().describe('The emergency number for the police.'),
+  ambulance: z.string().describe('The emergency number for medical services.'),
+  fire: z.string().describe('The emergency number for the fire department.'),
+});
+export type GetEmergencyContactsOutput = z.infer<
+  typeof GetEmergencyContactsOutputSchema
+>;

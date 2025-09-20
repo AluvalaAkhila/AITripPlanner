@@ -12,7 +12,7 @@ import type { FormSchema, ItineraryData } from '@/app/types';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { HotelSearchForm } from '@/components/hotel-search-form';
 import { RecommendedHotels } from '@/components/recommended-hotels';
-import { Bus, Hotel, Plane, TrainTrack, Waypoints, Bike, Image as ImageIcon } from 'lucide-react';
+import { Bus, Hotel, Plane, TrainTrack, Waypoints, Bike, Image as ImageIcon, ShieldAlert } from 'lucide-react';
 import { PopularDestinations } from '@/components/popular-destinations';
 import { FlightSearchForm } from '@/components/flight-search-form';
 import { TrainSearchForm } from '@/components/train-search-form';
@@ -20,7 +20,7 @@ import { BusSearchForm } from '@/components/bus-search-form';
 import { AirlineLogos } from '@/components/airline-logos';
 import { BikeSearchForm } from '@/components/bike-search-form';
 import { DiscoverByImage } from '@/components/discover-by-image';
-import { Button } from '@/components/ui/button';
+import { SosCard } from '@/components/sos-card';
 import { BookingForm } from '@/components/booking-form';
 import { getDictionary, type Dictionary } from '@/get-dictionary';
 import { useLangStore } from '@/store/language';
@@ -152,14 +152,14 @@ export default function Home() {
             )
           ) : (
             <Tabs value={activeTab} onValueChange={setActiveTab} className="mx-auto max-w-5xl">
-              <TabsList className="mb-8 grid w-full grid-cols-3 sm:grid-cols-4 md:grid-cols-7">
+              <TabsList className="mb-8 grid w-full grid-cols-4 sm:grid-cols-4 md:grid-cols-8">
                 <TabsTrigger value="planner">
                   <Waypoints className="mr-2 h-5 w-5" />
                   {dictionary.tabs.planner}
                 </TabsTrigger>
-                <TabsTrigger value="hotels">
+                <TabsTrigger value="stays">
                   <Hotel className="mr-2 h-5 w-5" />
-                  {dictionary.tabs.hotels}
+                  {dictionary.tabs.stays}
                 </TabsTrigger>
                 <TabsTrigger value="flights">
                   <Plane className="mr-2 h-5 w-5" />
@@ -181,6 +181,10 @@ export default function Home() {
                   <ImageIcon className="mr-2 h-5 w-5" />
                   {dictionary.tabs.discovery}
                 </TabsTrigger>
+                 <TabsTrigger value="emergency">
+                  <ShieldAlert className="mr-2 h-5 w-5" />
+                  {dictionary.tabs.emergency}
+                </TabsTrigger>
               </TabsList>
 
               <TabsContent value="planner" className="space-y-8">
@@ -191,7 +195,7 @@ export default function Home() {
                 />
                 <PopularDestinations onSelectDestination={handleSelectDestination} />
               </TabsContent>
-              <TabsContent value="hotels" className="space-y-8">
+              <TabsContent value="stays" className="space-y-8">
                 <HotelSearchForm />
                 <RecommendedHotels onSelectHotel={handleSelectDestination}/>
               </TabsContent>
@@ -210,6 +214,9 @@ export default function Home() {
               </TabsContent>
                <TabsContent value="discovery" className="space-y-8">
                 <DiscoverByImage />
+              </TabsContent>
+              <TabsContent value="emergency" className="space-y-8">
+                <SosCard />
               </TabsContent>
             </Tabs>
           )}
