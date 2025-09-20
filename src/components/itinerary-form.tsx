@@ -49,7 +49,10 @@ const interestsList = [
   'Relaxation',
 ];
 
-const currencies = ['USD', 'EUR', 'GBP', 'JPY', 'CAD', 'AUD', 'INR'];
+const currencies = [
+  'USD', 'EUR', 'JPY', 'GBP', 'AUD', 'CAD', 'CHF', 'CNY', 'SEK', 'NZD', 
+  'MXN', 'SGD', 'HKD', 'NOK', 'KRW', 'TRY', 'RUB', 'INR', 'BRL', 'ZAR'
+];
 
 
 type ItineraryFormProps = {
@@ -151,7 +154,7 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
                         <div
                           key={index}
                           className="flex items-center gap-2 p-2 rounded-md cursor-pointer hover:bg-muted"
-                          onClick={() => {
+                          onMouseDown={() => {
                             form.setValue('startingPoint', suggestion)
                             setStartSuggestions([]);
                             setShowStartSuggestions(false);
@@ -206,7 +209,7 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
                         <div
                           key={index}
                           className="flex items-center gap-2 p-2 rounded-md cursor-pointer hover:bg-muted"
-                          onClick={() => {
+                          onMouseDown={() => {
                              form.setValue('destination', suggestion);
                              setDestSuggestions([]);
                              setShowDestSuggestions(false);
@@ -294,7 +297,7 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
                   control={form.control}
                   name="currency"
                   render={({ field }) => (
-                    <FormItem className="w-28">
+                    <FormItem className="w-28 flex-shrink-0">
                       <FormLabel>Currency</FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
@@ -305,7 +308,7 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
                         <SelectContent>
                           {currencies.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
                         </SelectContent>
-                      </Select>>
+                      </Select>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -357,7 +360,7 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
                                     onCheckedChange={(checked) => {
                                       return checked
                                         ? field.onChange([
-                                            ...field.value,
+                                            ...(field.value || []),
                                             interest,
                                           ])
                                         : field.onChange(
@@ -404,3 +407,5 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
     </div>
   );
 }
+
+    
