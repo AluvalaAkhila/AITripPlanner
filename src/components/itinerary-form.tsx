@@ -96,6 +96,18 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
     },
   });
 
+  const handleFetchFamousSpots = useCallback(async (destination: string) => {
+    if (destination.length < 3) {
+      setFamousSpots([]);
+      form.setValue('spots', []);
+      return;
+    }
+    setIsSpotsLoading(true);
+    const { spots } = await getFamousSpots(destination);
+    setFamousSpots(spots || []);
+    setIsSpotsLoading(false);
+  }, [form]);
+
   useEffect(() => {
     if (initialData) {
       for (const [key, value] of Object.entries(initialData)) {
@@ -107,7 +119,7 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
         handleFetchFamousSpots(initialData.destination);
       }
     }
-  }, [initialData, form]);
+  }, [initialData, form, handleFetchFamousSpots]);
 
   const fetchSuggestions = useCallback(async (
     query: string, 
@@ -126,18 +138,6 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
     showSetter(true);
     loadingSetter(false);
   }, []);
-
-  const handleFetchFamousSpots = useCallback(async (destination: string) => {
-    if (destination.length < 3) {
-      setFamousSpots([]);
-      form.setValue('spots', []);
-      return;
-    }
-    setIsSpotsLoading(true);
-    const { spots } = await getFamousSpots(destination);
-    setFamousSpots(spots || []);
-    setIsSpotsLoading(false);
-  }, [form]);
 
   const [debouncedFetchStart] = useDebounce((query: string) => fetchSuggestions(query, setStartSuggestions, setIsStartLoading, setShowStartSuggestions), 300);
   const [debouncedFetchDest] = useDebounce((query: string) => {
