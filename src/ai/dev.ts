@@ -6,3 +6,4 @@ import '@/ai/flows/generate-personalized-itinerary.ts';
 import '@/ai/flows/location-autocomplete.ts';
 import '@/ai/flows/train-station-autocomplete.ts';
 import '@/ai/flows/airport-autocomplete.ts';
+import '@/ai/flows/discover-location-by-image.ts';

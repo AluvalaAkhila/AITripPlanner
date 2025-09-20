@@ -17,6 +17,9 @@ import {
   type AirportAutocompleteInput,
 } from '@/ai/flows/airport-autocomplete';
 import {
+  discoverLocationByImage,
+} from '@/ai/flows/discover-location-by-image';
+import {
   formSchema,
   type FormSchema,
   type GeneratePersonalizedItineraryInput,
@@ -107,5 +110,21 @@ export async function getAirportSuggestions(
   } catch (error) {
     console.error(error);
     return { error: 'Failed to get airport suggestions.' };
+  }
+}
+
+
+export async function discoverLocationAction(
+  imageDataUri: string
+): Promise<{ description?: string; error?: string }> {
+  if (!imageDataUri) {
+    return { error: 'No image data provided.' };
+  }
+  try {
+    const result = await discoverLocationByImage({ imageDataUri });
+    return { description: result.description };
+  } catch (error) {
+    console.error(error);
+    return { error: 'Failed to identify location from image.' };
   }
 }

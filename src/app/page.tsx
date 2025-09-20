@@ -11,12 +11,15 @@ import type { FormSchema, ItineraryData } from '@/app/types';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { HotelSearchForm } from '@/components/hotel-search-form';
 import { RecommendedHotels } from '@/components/recommended-hotels';
-import { Bus, Hotel, Plane, TrainTrack, Waypoints } from 'lucide-react';
+import { Bus, Hotel, Plane, TrainTrack, Waypoints, Bike, Image as ImageIcon } from 'lucide-react';
 import { PopularDestinations } from '@/components/popular-destinations';
 import { FlightSearchForm } from '@/components/flight-search-form';
 import { TrainSearchForm } from '@/components/train-search-form';
 import { BusSearchForm } from '@/components/bus-search-form';
 import { AirlineLogos } from '@/components/airline-logos';
+import { BikeSearchForm } from '@/components/bike-search-form';
+import { DiscoverByImage } from '@/components/discover-by-image';
+
 
 export default function Home() {
   const [itinerary, setItinerary] = useState<ItineraryData | null>(null);
@@ -75,7 +78,7 @@ export default function Home() {
             <ItineraryDisplay itinerary={itinerary} onReset={handleReset} />
           ) : (
             <Tabs value={activeTab} onValueChange={setActiveTab} className="mx-auto max-w-5xl">
-              <TabsList className="mb-8 grid w-full grid-cols-3 sm:grid-cols-5">
+              <TabsList className="mb-8 grid w-full grid-cols-3 sm:grid-cols-4 md:grid-cols-7">
                 <TabsTrigger value="planner">
                   <Waypoints className="mr-2 h-5 w-5" />
                   Planner
@@ -95,6 +98,14 @@ export default function Home() {
                 <TabsTrigger value="buses">
                   <Bus className="mr-2 h-5 w-5" />
                   Buses
+                </TabsTrigger>
+                <TabsTrigger value="bikes">
+                  <Bike className="mr-2 h-5 w-5" />
+                  Bikes
+                </TabsTrigger>
+                <TabsTrigger value="discovery">
+                  <ImageIcon className="mr-2 h-5 w-5" />
+                  Discovery
                 </TabsTrigger>
               </TabsList>
 
@@ -119,6 +130,12 @@ export default function Home() {
               </TabsContent>
               <TabsContent value="buses" className="space-y-8">
                 <BusSearchForm />
+              </TabsContent>
+              <TabsContent value="bikes" className="space-y-8">
+                <BikeSearchForm />
+              </TabsContent>
+               <TabsContent value="discovery" className="space-y-8">
+                <DiscoverByImage />
               </TabsContent>
             </Tabs>
           )}
