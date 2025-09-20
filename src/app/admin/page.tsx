@@ -14,7 +14,7 @@ import {
   ChartLegend,
   ChartLegendContent,
 } from '@/components/ui/chart';
-import { Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer } from 'recharts';
+import { Bar, XAxis, YAxis, CartesianGrid, ResponsiveContainer, BarChart as RechartsBarChart } from 'recharts';
 
 const chartData = [
   { month: 'January', users: 186, itineraries: 80 },
@@ -102,8 +102,7 @@ export default function AdminDashboard() {
         <CardContent className="pl-2">
           <ChartContainer config={chartConfig} className="h-[350px] w-full">
             <ResponsiveContainer>
-              <Bar
-                chartType="Bar"
+              <RechartsBarChart
                 data={chartData}
               >
                 <CartesianGrid vertical={false} />
@@ -130,7 +129,7 @@ export default function AdminDashboard() {
                   fill="var(--color-itineraries)"
                   radius={4}
                 />
-              </Bar>
+              </RechartsBarChart>
             </ResponsiveContainer>
           </ChartContainer>
         </CardContent>
