@@ -108,7 +108,7 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
     <div className="w-full max-w-5xl animate-in fade-in-50 duration-500">
        <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 rounded-2xl border bg-card p-6 shadow-lg">
-          <div className="grid grid-cols-1 gap-4 items-end sm:grid-cols-2 lg:grid-cols-10">
+          <div className="grid grid-cols-1 gap-4 items-end sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-10">
             <FormField
               control={form.control}
               name="destination"
@@ -266,7 +266,7 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
                         Select what you'd love to do.
                       </FormDescription>
                     </div>
-                    <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4 lg:grid-cols-8">
+                    <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
                       {interestsList.map((interest) => (
                         <FormField
                           key={interest}

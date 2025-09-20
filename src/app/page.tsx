@@ -75,7 +75,7 @@ export default function Home() {
             <ItineraryDisplay itinerary={itinerary} onReset={handleReset} />
           ) : (
             <Tabs value={activeTab} onValueChange={setActiveTab} className="mx-auto max-w-5xl">
-              <TabsList className="mb-8 grid w-full grid-cols-2 sm:grid-cols-5">
+              <TabsList className="mb-8 grid w-full grid-cols-3 sm:grid-cols-5">
                 <TabsTrigger value="planner">
                   <Waypoints className="mr-2 h-5 w-5" />
                   Planner
