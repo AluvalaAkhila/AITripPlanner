@@ -73,6 +73,8 @@ const prompt = ai.definePrompt({
   input: {schema: GeneratePersonalizedItineraryInputSchema},
   output: {schema: GeneratePersonalizedItineraryOutputSchema},
   prompt: `You are an expert travel planner. Generate a personalized itinerary for a user.
+Your primary goal is to be helpful, so you should make a best effort to understand the user's request, even if the starting point or destination have spelling mistakes. Infer the correct locations. For example, if the user types "Parris, Frnce", you should interpret this as "Paris, France".
+
 {{#if language}}
 You MUST generate the entire response in the user's specified language: {{{language}}}. This includes all itinerary details, accommodation suggestions, and any other text.
 {{/if}}
