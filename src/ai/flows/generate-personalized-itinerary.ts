@@ -1,3 +1,4 @@
+
 // src/ai/flows/generate-personalized-itinerary.ts
 'use server';
 
@@ -34,11 +35,17 @@ const AccommodationSchema = z.object({
   imageHint: z.string().describe('One or two keywords for a relevant image search, like "luxury hotel lobby" or "beach resort pool".'),
 });
 
+const ItineraryDaySchema = z.object({
+  day: z.number().describe("The day number of the itinerary (e.g., 1)."),
+  title: z.string().describe("A creative and descriptive title for the day's activities."),
+  activities: z.string().describe("A detailed breakdown of the activities planned for the day, written as a single paragraph with newlines for spacing between activities."),
+});
 
 const GeneratePersonalizedItineraryOutputSchema = z.object({
-  itinerary: z.string().describe('A detailed personalized itinerary.'),
+  itinerary: z.array(ItineraryDaySchema).describe('A detailed, day-by-day personalized itinerary.'),
   accommodations: z.array(AccommodationSchema).describe('A list of accommodation suggestions.'),
 });
+
 
 export async function generatePersonalizedItinerary(
   input: GeneratePersonalizedItineraryInput
@@ -50,7 +57,7 @@ const prompt = ai.definePrompt({
   name: 'generatePersonalizedItineraryPrompt',
   input: {schema: GeneratePersonalizedItineraryInputSchema},
   output: {schema: GeneratePersonalizedItineraryOutputSchema},
-  prompt: `You are an expert travel planner. Generate a personalized itinerary for a user based on their destination, travel dates, budget, and interests.  The budget is {{{budget}}} USD. The destination is {{{destination}}}. The travel dates are {{{travelDates}}}. The user's interests are {{{interests}}}.  Provide a detailed itinerary with suggested activities and estimated costs for each activity.  The itinerary should be easy to read and follow.
+  prompt: `You are an expert travel planner. Generate a personalized itinerary for a user based on their destination, travel dates, budget, and interests.  The budget is {{{budget}}} USD. The destination is {{{destination}}}. The travel dates are {{{travelDates}}}. The user's interests are {{{interests}}}.  Provide a detailed day-by-day itinerary with suggested activities and estimated costs for each activity. The activities for each day should be a single string with newlines.
 
 Also, provide a list of 3-5 accommodation suggestions (hotels or resorts) that fit the user's budget. For each accommodation, include its name, the area/neighborhood, distance from the city center, a rating out of 5, a short one-sentence review summary, a placeholder image URL from https://picsum.photos/seed/<seed>/400/300 (use a different random seed for each hotel), and a 1-2 word hint for a real image search.
 

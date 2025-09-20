@@ -27,12 +27,20 @@ const AccommodationSchema = z.object({
   imageHint: z.string(),
 });
 
+const ItineraryDaySchema = z.object({
+  day: z.number(),
+  title: z.string(),
+  activities: z.string(),
+});
+
+export type ItineraryDay = z.infer<typeof ItineraryDaySchema>;
+
 
 export type Accommodation = z.infer<typeof AccommodationSchema>;
 
 
 export type ItineraryData = {
-  content: string;
+  content: ItineraryDay[];
   accommodations: Accommodation[];
   formData: FormSchema;
 };
@@ -53,7 +61,7 @@ export type GeneratePersonalizedItineraryInput = z.infer<
 >;
 
 const GeneratePersonalizedItineraryOutputSchema = z.object({
-  itinerary: z.string().describe('A detailed personalized itinerary.'),
+  itinerary: z.array(ItineraryDaySchema).describe('A detailed, day-by-day personalized itinerary.'),
   accommodations: z.array(AccommodationSchema).describe('A list of accommodation suggestions.'),
 });
 

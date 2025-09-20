@@ -25,6 +25,7 @@ import {
   MapPin,
   Star,
   MessageSquare,
+  Route,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
@@ -77,23 +78,38 @@ export function ItineraryDisplay({ itinerary, onReset }: ItineraryDisplayProps) 
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div
-                className="prose prose-lg max-w-none text-foreground dark:prose-invert"
-                style={{
-                  // @ts-ignore
-                  '--tw-prose-body': 'hsl(var(--foreground))',
-                  '--tw-prose-headings': 'hsl(var(--primary))',
-                  '--tw-prose-bold': 'hsl(var(--foreground))',
-                  '--tw-prose-bullets': 'hsl(var(--primary))',
-                }}
-              >
-                {itinerary.content.split('\n').map((paragraph, i) => {
-                   if (paragraph.startsWith('**') && paragraph.endsWith('**')) {
-                    return <h3 key={i} className="font-bold text-2xl mt-6 mb-2">{paragraph.replaceAll('**', '')}</h3>
-                  }
-                  if (paragraph.trim() === '') return null
-                  return <p key={i}>{paragraph}</p>;
-                })}
+              <div className="relative pl-8">
+                {/* Vertical timeline bar */}
+                <div className="absolute left-4 top-0 bottom-0 w-0.5 bg-primary/20"></div>
+
+                {itinerary.content.map((day, dayIndex) => (
+                  <div key={day.day} className="mb-10">
+                    <div className="flex items-center">
+                      {/* Timeline dot */}
+                      <div className="absolute left-4 -translate-x-1/2 w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold z-10 ring-8 ring-background">
+                        {day.day}
+                      </div>
+                      <div className="pl-12">
+                        <h3 className="font-bold text-2xl text-primary">{`Day ${day.day}: ${day.title}`}</h3>
+                      </div>
+                    </div>
+                    <div className="pl-12 mt-4 space-y-4">
+                       <div className="prose prose-lg max-w-none text-foreground/80 dark:prose-invert"
+                         style={{
+                          // @ts-ignore
+                          '--tw-prose-body': 'hsl(var(--foreground))',
+                          '--tw-prose-headings': 'hsl(var(--primary))',
+                          '--tw-prose-bold': 'hsl(var(--foreground))',
+                          '--tw-prose-bullets': 'hsl(var(--primary))',
+                        }}
+                       >
+                        {day.activities.split('\n').map((paragraph, pIndex) => (
+                           <p key={pIndex}>{paragraph}</p>
+                        ))}
+                       </div>
+                    </div>
+                  </div>
+                ))}
               </div>
             </CardContent>
           </Card>
