@@ -90,16 +90,19 @@ export function BudgetBreakdownDisplay({
   const CustomLegend = (props: any) => {
     const { payload } = props;
     return (
-      <ul className="flex flex-col space-y-2">
+      <ul className="flex flex-col space-y-2 text-sm">
         {
           payload.map((entry: any, index: number) => {
             const { value, color } = entry;
             const item = chartData.find(d => d.name === value);
             if (!item) return null;
             
+            const Icon = item.icon;
+
             return (
-              <li key={`item-${index}`} className="flex items-center space-x-2 text-sm">
-                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: color }} />
+              <li key={`item-${index}`} className="flex items-center space-x-2">
+                <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: color }} />
+                <Icon className="h-4 w-4 text-muted-foreground" />
                 <span className="text-muted-foreground">{item.name}:</span>
                 <span className="font-medium">{formatCurrency(item.value)}</span>
               </li>
@@ -120,8 +123,8 @@ export function BudgetBreakdownDisplay({
         </CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="h-56 w-full">
-          <ResponsiveContainer width="100%" height="100%">
+        <div className="h-48 w-full flex items-center">
+           <ResponsiveContainer width="50%" height="100%">
             <PieChart>
               <Tooltip content={<CustomTooltip />} cursor={{ fill: 'hsl(var(--muted))' }} />
               <Pie
@@ -130,8 +133,8 @@ export function BudgetBreakdownDisplay({
                 nameKey="name"
                 cx="50%"
                 cy="50%"
-                innerRadius={60}
-                outerRadius={80}
+                innerRadius={40}
+                outerRadius={60}
                 paddingAngle={5}
                 stroke="none"
               >
@@ -139,9 +142,11 @@ export function BudgetBreakdownDisplay({
                   <Cell key={`cell-${index}`} fill={entry.color} />
                 ))}
               </Pie>
-              <Legend content={<CustomLegend />} />
             </PieChart>
           </ResponsiveContainer>
+          <div className="w-1/2 flex justify-center">
+            <CustomLegend payload={chartData.map(d => ({ value: d.name, color: d.color }))} />
+          </div>
         </div>
       </CardContent>
        <CardFooter className="flex-col items-start gap-2 text-sm">

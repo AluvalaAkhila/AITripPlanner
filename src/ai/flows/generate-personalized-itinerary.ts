@@ -22,6 +22,7 @@ const GeneratePersonalizedItineraryInputSchema = z.object({
   currency: z.string().describe('The currency for the budget (e.g., USD, EUR).'),
   interests: z
     .string()
+    .optional()
     .describe(
       'A comma-separated list of general interests (e.g., history, art, nature, food).'
     ),
@@ -86,7 +87,7 @@ User's trip details:
 - Destination: {{{destination}}}
 - Travel Dates: {{{travelDates}}}
 - Budget: {{{budget}}} {{{currency}}}
-- General Interests: {{{interests}}}
+- General Interests: {{#if interests}}{{{interests}}}{{else}}General Sightseeing{{/if}}
 {{#if spots}}- Specific spots to visit: {{{spots}}}{{/if}}
 
 Your tasks:

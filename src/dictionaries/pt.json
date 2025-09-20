@@ -1,0 +1,15 @@
+
+{
+  "header": {
+    "login": "Entrar"
+  },
+  "tabs": {
+    "planner": "Planejador",
+    "hotels": "Hotéis",
+    "flights": "Voos",
+    "trains": "Trens",
+    "buses": "Ônibus",
+    "bikes": "Bicicletas",
+    "discovery": "Descoberta"
+  }
+}

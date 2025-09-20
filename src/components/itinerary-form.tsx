@@ -428,10 +428,7 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
                 render={() => (
                   <FormItem>
                     <div className="mb-2">
-                      <FormLabel>Interests (Optional)</FormLabel>
-                      <FormDescription className="sr-only">
-                        Select what you'd love to do.
-                      </FormDescription>
+                      <FormLabel>Select your interests</FormLabel>
                     </div>
                     <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
                       {interestsList.map((interest) => (

@@ -1,0 +1,15 @@
+
+{
+  "header": {
+    "login": "Anmeldung"
+  },
+  "tabs": {
+    "planner": "Planer",
+    "hotels": "Hotels",
+    "flights": "Flüge",
+    "trains": "Züge",
+    "buses": "Busse",
+    "bikes": "Fahrräder",
+    "discovery": "Entdeckung"
+  }
+}

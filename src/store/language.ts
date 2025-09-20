@@ -9,6 +9,9 @@ export const languages = [
   { value: 'es', label: 'Español' },
   { value: 'fr', label: 'Français' },
   { value: 'hi', label: 'हिन्दी' },
+  { value: 'de', label: 'Deutsch' },
+  { value: 'it', label: 'Italiano' },
+  { value: 'pt', label: 'Português' },
 ] as const;
 
 type LangStore = {
