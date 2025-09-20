@@ -1,20 +1,35 @@
 
 'use client';
-import { Suspense } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
-import type { Dictionary } from '@/get-dictionary';
+import { getDictionary, type Dictionary } from '@/get-dictionary';
+import { useLangStore } from '@/store/language';
+import { LoadingAnimation } from '@/components/loading-animation';
 
-function HotelResults({ dictionary }: { dictionary: Dictionary }) {
+function HotelResults() {
   const searchParams = useSearchParams();
   const destination = searchParams.get('destination');
   const checkin = searchParams.get('checkin');
   const checkout = searchParams.get('checkout');
   const guests = searchParams.get('guests');
+
+  const { lang } = useLangStore();
+  const [dictionary, setDictionary] = useState<Dictionary | null>(null);
+
+  useEffect(() => {
+    getDictionary(lang).then((dict) => {
+      setDictionary(dict);
+    });
+  }, [lang]);
+
+  if (!dictionary) {
+    return <LoadingAnimation />;
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50">
@@ -51,10 +66,10 @@ function HotelResults({ dictionary }: { dictionary: Dictionary }) {
   );
 }
 
-export default function HotelsPage({ dictionary }: { dictionary: Dictionary }) {
+export default function HotelsPage() {
   return (
-    <Suspense fallback={<div>Loading...</div>}>
-      <HotelResults dictionary={dictionary} />
+    <Suspense fallback={<LoadingAnimation />}>
+      <HotelResults />
     </Suspense>
   );
 }

@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { ItineraryForm } from '@/components/itinerary-form';
 import { ItineraryDisplay } from '@/components/itinerary-display';
 import { LoadingAnimation } from '@/components/loading-animation';
@@ -22,16 +22,26 @@ import { BikeSearchForm } from '@/components/bike-search-form';
 import { DiscoverByImage } from '@/components/discover-by-image';
 import { Button } from '@/components/ui/button';
 import { BookingForm } from '@/components/booking-form';
-import type { Dictionary } from '@/get-dictionary';
+import { getDictionary, type Dictionary } from '@/get-dictionary';
+import { useLangStore } from '@/store/language';
 
 
-export default function Home({ dictionary }: { dictionary: Dictionary }) {
+export default function Home() {
   const [itinerary, setItinerary] = useState<ItineraryData | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
   const [activeTab, setActiveTab] = useState('planner');
   const [plannerFormData, setPlannerFormData] = useState<Partial<FormSchema>>({});
   const [showBookingForm, setShowBookingForm] = useState(false);
+  
+  const { lang } = useLangStore();
+  const [dictionary, setDictionary] = useState<Dictionary | null>(null);
+
+  useEffect(() => {
+    getDictionary(lang).then((dict) => {
+      setDictionary(dict);
+    });
+  }, [lang]);
 
   const handleFormSubmit = async (data: any) => {
     setIsLoading(true);
@@ -113,6 +123,9 @@ export default function Home({ dictionary }: { dictionary: Dictionary }) {
       setShowBookingForm(false);
   }
 
+  if (!dictionary) {
+    return <LoadingAnimation />;
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">

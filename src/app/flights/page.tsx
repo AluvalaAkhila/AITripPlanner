@@ -1,15 +1,17 @@
 
 'use client';
-import { Suspense } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { PageHeader } from '@/components/page-header';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
-import type { Dictionary } from '@/get-dictionary';
+import { getDictionary, type Dictionary } from '@/get-dictionary';
+import { useLangStore } from '@/store/language';
+import { LoadingAnimation } from '@/components/loading-animation';
 
-function FlightResults({ dictionary }: { dictionary: Dictionary }) {
+function FlightResults() {
   const searchParams = useSearchParams();
   const from = searchParams.get('from');
   const to = searchParams.get('to');
@@ -17,6 +19,19 @@ function FlightResults({ dictionary }: { dictionary: Dictionary }) {
   const returnDate = searchParams.get('return');
   const passengers = searchParams.get('passengers');
   const flightClass = searchParams.get('class');
+
+  const { lang } = useLangStore();
+  const [dictionary, setDictionary] = useState<Dictionary | null>(null);
+
+  useEffect(() => {
+    getDictionary(lang).then((dict) => {
+      setDictionary(dict);
+    });
+  }, [lang]);
+
+  if (!dictionary) {
+    return <LoadingAnimation />;
+  }
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50">
@@ -54,10 +69,10 @@ function FlightResults({ dictionary }: { dictionary: Dictionary }) {
   );
 }
 
-export default function FlightsPage({ dictionary }: { dictionary: Dictionary }) {
+export default function FlightsPage() {
   return (
-    <Suspense fallback={<div>Loading...</div>}>
-      <FlightResults dictionary={dictionary} />
+    <Suspense fallback={<LoadingAnimation />}>
+      <FlightResults />
     </Suspense>
   );
 }
