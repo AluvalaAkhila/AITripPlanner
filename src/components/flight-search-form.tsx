@@ -34,6 +34,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { getAirportSuggestions } from '@/app/actions';
+import { useRouter } from 'next/navigation';
 
 const flightSearchSchema = z
   .object({
@@ -62,6 +63,7 @@ const flightSearchSchema = z
 type FlightSearchSchema = z.infer<typeof flightSearchSchema>;
 
 export function FlightSearchForm() {
+  const router = useRouter();
   const [tripType, setTripType] = useState('one-way');
   const [fromSuggestions, setFromSuggestions] = useState<string[]>([]);
   const [isFromLoading, setIsFromLoading] = useState(false);
@@ -115,8 +117,16 @@ export function FlightSearchForm() {
 
 
   const onSubmit = (data: FlightSearchSchema) => {
-    console.log(data);
-    // Router push to a results page would go here
+    const params = new URLSearchParams();
+    params.set('from', data.from);
+    params.set('to', data.to);
+    params.set('departure', format(data.departureDate, 'yyyy-MM-dd'));
+    if (data.tripType === 'round-trip' && data.returnDate) {
+      params.set('return', format(data.returnDate, 'yyyy-MM-dd'));
+    }
+    params.set('passengers', String(data.passengers));
+    params.set('class', data.flightClass);
+    router.push(`/flights?${params.toString()}`);
   };
 
   const handleTripTypeChange = (value: 'one-way' | 'round-trip') => {

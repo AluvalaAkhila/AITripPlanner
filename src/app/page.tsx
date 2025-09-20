@@ -2,7 +2,6 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { ItineraryForm } from '@/components/itinerary-form';
 import { ItineraryDisplay } from '@/components/itinerary-display';
 import { LoadingAnimation } from '@/components/loading-animation';
@@ -13,7 +12,7 @@ import type { FormSchema, ItineraryData } from '@/app/types';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { HotelSearchForm } from '@/components/hotel-search-form';
 import { RecommendedHotels } from '@/components/recommended-hotels';
-import { Bus, Hotel, Plane, TrainTrack, Waypoints, Bike, Image as ImageIcon, UserCircle } from 'lucide-react';
+import { Bus, Hotel, Plane, TrainTrack, Waypoints, Bike, Image as ImageIcon } from 'lucide-react';
 import { PopularDestinations } from '@/components/popular-destinations';
 import { FlightSearchForm } from '@/components/flight-search-form';
 import { TrainSearchForm } from '@/components/train-search-form';
@@ -23,9 +22,10 @@ import { BikeSearchForm } from '@/components/bike-search-form';
 import { DiscoverByImage } from '@/components/discover-by-image';
 import { Button } from '@/components/ui/button';
 import { BookingForm } from '@/components/booking-form';
+import type { Dictionary } from '@/get-dictionary';
 
 
-export default function Home() {
+export default function Home({ dictionary }: { dictionary: Dictionary }) {
   const [itinerary, setItinerary] = useState<ItineraryData | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
@@ -116,12 +116,7 @@ export default function Home() {
 
   return (
     <div className="flex min-h-screen flex-col bg-background text-foreground">
-      <PageHeader>
-        <Button variant="ghost">
-          <UserCircle className="mr-2 h-5 w-5" />
-          Login
-        </Button>
-      </PageHeader>
+      <PageHeader dictionary={dictionary.header} />
       <main className="flex-1">
         {isLoading && <LoadingAnimation />}
         <div className="container mx-auto px-4 py-8">
@@ -145,31 +140,31 @@ export default function Home() {
               <TabsList className="mb-8 grid w-full grid-cols-3 sm:grid-cols-4 md:grid-cols-7">
                 <TabsTrigger value="planner">
                   <Waypoints className="mr-2 h-5 w-5" />
-                  Planner
+                  {dictionary.tabs.planner}
                 </TabsTrigger>
                 <TabsTrigger value="hotels">
                   <Hotel className="mr-2 h-5 w-5" />
-                  Hotels
+                  {dictionary.tabs.hotels}
                 </TabsTrigger>
                 <TabsTrigger value="flights">
                   <Plane className="mr-2 h-5 w-5" />
-                  Flights
+                  {dictionary.tabs.flights}
                 </TabsTrigger>
                 <TabsTrigger value="trains">
                   <TrainTrack className="mr-2 h-5 w-5" />
-                  Trains
+                  {dictionary.tabs.trains}
                 </TabsTrigger>
                 <TabsTrigger value="buses">
                   <Bus className="mr-2 h-5 w-5" />
-                  Buses
+                  {dictionary.tabs.buses}
                 </TabsTrigger>
                 <TabsTrigger value="bikes">
                   <Bike className="mr-2 h-5 w-5" />
-                  Bikes
+                  {dictionary.tabs.bikes}
                 </TabsTrigger>
                 <TabsTrigger value="discovery">
                   <ImageIcon className="mr-2 h-5 w-5" />
-                  Discovery
+                  {dictionary.tabs.discovery}
                 </TabsTrigger>
               </TabsList>
 
