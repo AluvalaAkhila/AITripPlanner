@@ -96,7 +96,6 @@ export function BudgetBreakdownDisplay({
             const { value, color } = entry;
             const item = chartData.find(d => d.name === value);
             if (!item) return null;
-            const Icon = item.icon;
             
             return (
               <li key={`item-${index}`} className="flex items-center space-x-2 text-sm">

@@ -98,9 +98,14 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
 
   useEffect(() => {
     if (initialData) {
-      Object.entries(initialData).forEach(([key, value]) => {
-        form.setValue(key as keyof FormSchema, value);
-      });
+      for (const [key, value] of Object.entries(initialData)) {
+        if (value) {
+            form.setValue(key as keyof FormSchema, value);
+        }
+      }
+      if (initialData.destination) {
+        handleFetchFamousSpots(initialData.destination);
+      }
     }
   }, [initialData, form]);
 
@@ -140,14 +145,6 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
     handleFetchFamousSpots(query);
   }, 500);
 
-  const watchDestination = form.watch('destination');
-
-  useEffect(() => {
-    if(watchDestination) {
-        handleFetchFamousSpots(watchDestination);
-    }
-  }, []);
-
   return (
     <div className="w-full max-w-5xl animate-in fade-in-50 duration-500">
        <Form {...form}>
@@ -174,7 +171,6 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
                               debouncedFetchStart(e.target.value);
                             }}
                             onBlur={() => {
-                                field.onBlur();
                                 setTimeout(() => setShowStartSuggestions(false), 200)
                             }}
                             autoComplete="off"
@@ -232,7 +228,6 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
                               debouncedFetchDest(e.target.value);
                             }}
                              onBlur={() => {
-                                field.onBlur();
                                 setTimeout(() => setShowDestSuggestions(false), 200)
                             }}
                             autoComplete="off"
