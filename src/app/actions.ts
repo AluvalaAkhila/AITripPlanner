@@ -52,7 +52,7 @@ export async function generateItineraryAction(
     )}`,
     budget,
     currency,
-    interests: interests.join(', '),
+    interests: interests?.join(', ') || 'General Sightseeing',
     spots: spots?.join(', '),
   };
 

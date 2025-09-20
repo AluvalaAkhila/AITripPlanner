@@ -426,7 +426,7 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
                 render={() => (
                   <FormItem>
                     <div className="mb-2">
-                      <FormLabel>Interests</FormLabel>
+                      <FormLabel>Interests (Optional)</FormLabel>
                       <FormDescription className="sr-only">
                         Select what you'd love to do.
                       </FormDescription>

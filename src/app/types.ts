@@ -14,7 +14,7 @@ export const formSchema = z.object({
   budget: z.coerce.number().min(1, 'Budget must be greater than 0.'),
   currency: z.string().default('USD'),
   travelers: z.coerce.number().min(1, 'At least one traveler is required.'),
-  interests: z.array(z.string()).min(1, 'Select at least one interest.'),
+  interests: z.array(z.string()).optional(),
   spots: z.array(z.string()).optional(),
 });
 
