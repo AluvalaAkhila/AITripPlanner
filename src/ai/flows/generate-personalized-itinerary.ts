@@ -9,7 +9,7 @@
  */
 
 import {ai} from '@/ai/genkit';
-import {z} from 'genkit';
+import {z} from 'zod';
 import type { GeneratePersonalizedItineraryInput, GeneratePersonalizedItineraryOutput } from '@/app/types';
 
 const GeneratePersonalizedItineraryInputSchema = z.object({
@@ -26,6 +26,7 @@ const GeneratePersonalizedItineraryInputSchema = z.object({
       'A comma-separated list of general interests (e.g., history, art, nature, food).'
     ),
     spots: z.string().optional().describe('A comma-separated list of specific spots or landmarks the user wants to visit.'),
+    feedback: z.string().optional().describe('User feedback on a previously generated itinerary to guide regeneration.'),
 });
 
 const AccommodationSchema = z.object({
@@ -61,6 +62,10 @@ const prompt = ai.definePrompt({
   input: {schema: GeneratePersonalizedItineraryInputSchema},
   output: {schema: GeneratePersonalizedItineraryOutputSchema},
   prompt: `You are an expert travel planner. Generate a personalized itinerary for a user.
+{{#if feedback}}
+The user has provided the following feedback on the previous itinerary. You MUST revise the plan based on these suggestions.
+Feedback: {{{feedback}}}
+{{/if}}
 
 User's trip details:
 - Starting Point: {{{startingPoint}}}
@@ -100,4 +105,3 @@ const generatePersonalizedItineraryFlow = ai.defineFlow(
     return output!;
   }
 );
-

@@ -63,6 +63,36 @@ export default function Home() {
       setIsLoading(false);
     }
   };
+  
+  const handleRegenerateSubmit = async (data: FormSchema) => {
+    setIsLoading(true);
+    // Don't clear the itinerary so the old one is visible while regenerating
+    try {
+      const result = await generateItineraryAction(data);
+      if (result.error) {
+        toast({
+          variant: 'destructive',
+          title: 'Error',
+          description: result.error,
+        });
+      } else if (result.itinerary && result.formData) {
+        setItinerary({
+          content: result.itinerary.content,
+          accommodations: result.itinerary.accommodations,
+          formData: result.formData,
+        });
+      }
+    } catch (e) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'An unexpected error occurred. Please try again.',
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
 
   const handleReset = () => {
     setItinerary(null);
@@ -106,6 +136,8 @@ export default function Home() {
                     itinerary={itinerary} 
                     onReset={handleReset}
                     onProceedToBooking={handleProceedToBooking}
+                    onRegenerate={handleRegenerateSubmit}
+                    isRegenerating={isLoading}
                 />
             )
           ) : (

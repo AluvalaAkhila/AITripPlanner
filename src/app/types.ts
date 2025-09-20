@@ -16,6 +16,7 @@ export const formSchema = z.object({
   travelers: z.coerce.number().min(1, 'At least one traveler is required.'),
   interests: z.array(z.string()).optional(),
   spots: z.array(z.string()).optional(),
+  feedback: z.string().optional(),
 });
 
 export type FormSchema = z.infer<typeof formSchema>;
@@ -60,6 +61,7 @@ const GeneratePersonalizedItineraryInputSchema = z.object({
       'A comma-separated list of interests (e.g., history, art, nature, food).'
     ),
     spots: z.string().optional().describe('A comma-separated list of specific spots or landmarks the user wants to visit.'),
+    feedback: z.string().optional().describe('User feedback on a previously generated itinerary to guide regeneration.'),
 });
 
 export type GeneratePersonalizedItineraryInput = z.infer<

@@ -41,7 +41,7 @@ export async function generateItineraryAction(
     return { error: `${firstError.path.join('.')}: ${firstError.message}` };
   }
 
-  const { startingPoint, destination, travelDates, budget, currency, interests, spots } = validatedFields.data;
+  const { startingPoint, destination, travelDates, budget, currency, interests, spots, feedback } = validatedFields.data;
 
   const aiInput: GeneratePersonalizedItineraryInput = {
     startingPoint,
@@ -54,6 +54,7 @@ export async function generateItineraryAction(
     currency,
     interests: interests?.join(', ') || 'General Sightseeing',
     spots: spots?.join(', '),
+    feedback,
   };
 
   try {

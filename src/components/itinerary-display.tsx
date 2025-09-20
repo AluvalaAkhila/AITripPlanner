@@ -1,7 +1,7 @@
 
 'use client';
 
-import type { ItineraryData } from '@/app/types';
+import type { ItineraryData, FormSchema } from '@/app/types';
 import Image from 'next/image';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Button } from '@/components/ui/button';
@@ -28,20 +28,26 @@ import {
   PlaneTakeoff,
   Landmark,
   FileText,
+  Wand2,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
 import { Badge } from '@/components/ui/badge';
+import { Textarea } from './ui/textarea';
+import { useState } from 'react';
 
 type ItineraryDisplayProps = {
   itinerary: ItineraryData;
   onReset: () => void;
   onProceedToBooking: () => void;
+  onRegenerate: (formData: FormSchema) => void;
+  isRegenerating: boolean;
 };
 
-export function ItineraryDisplay({ itinerary, onReset, onProceedToBooking }: ItineraryDisplayProps) {
+export function ItineraryDisplay({ itinerary, onReset, onProceedToBooking, onRegenerate, isRegenerating }: ItineraryDisplayProps) {
   const { toast } = useToast();
   const mapImage = PlaceHolderImages.find((img) => img.id === 'map');
+  const [feedback, setFeedback] = useState('');
 
   const handleShare = () => {
     navigator.clipboard.writeText(window.location.href);
@@ -50,6 +56,14 @@ export function ItineraryDisplay({ itinerary, onReset, onProceedToBooking }: Iti
       description: 'Your itinerary link has been copied to the clipboard.',
     });
   };
+
+  const handleRegenerateClick = () => {
+    const updatedFormData = {
+      ...itinerary.formData,
+      feedback: feedback,
+    }
+    onRegenerate(updatedFormData);
+  }
 
   return (
     <div className="animate-in fade-in-50 duration-500">
@@ -76,7 +90,7 @@ export function ItineraryDisplay({ itinerary, onReset, onProceedToBooking }: Iti
       </div>
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
-        <div className="lg:col-span-2">
+        <div className="lg:col-span-2 space-y-8">
           <Card className="overflow-hidden">
             <CardHeader>
               <CardTitle className="text-3xl">
@@ -119,6 +133,26 @@ export function ItineraryDisplay({ itinerary, onReset, onProceedToBooking }: Iti
               </div>
             </CardContent>
           </Card>
+          
+          <Card>
+            <CardHeader>
+                <CardTitle>Suggest Changes</CardTitle>
+                <CardDescription>Not quite right? Give the AI planner some feedback and regenerate your itinerary.</CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <Textarea
+                    placeholder="e.g., 'More outdoor activities', 'Less museums, more cafes', 'A more relaxed pace on day 3'"
+                    value={feedback}
+                    onChange={(e) => setFeedback(e.target.value)}
+                    rows={4}
+                />
+                <Button onClick={handleRegenerateClick} disabled={isRegenerating}>
+                    <Wand2 className="mr-2 h-4 w-4" />
+                    {isRegenerating ? 'Regenerating...' : 'Regenerate Itinerary'}
+                </Button>
+            </CardContent>
+          </Card>
+          
         </div>
 
         <div className="space-y-8">
