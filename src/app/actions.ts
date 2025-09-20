@@ -35,7 +35,7 @@ import {
   type GetEmergencyContactsOutput,
 } from '@/app/types';
 import { format } from 'date-fns';
-import type { Locale } from '../get-dictionary';
+import type { Locale } from '@/get-dictionary';
 
 
 export async function generateItineraryAction(
@@ -68,13 +68,14 @@ export async function generateItineraryAction(
 
   try {
     const result = await generatePersonalizedItinerary(aiInput);
+    const itineraryData: ItineraryData = {
+      content: result.itinerary,
+      accommodations: result.accommodations,
+      budgetBreakdown: result.budgetBreakdown,
+      formData: { ...validatedFields.data, travelers }, 
+    };
     return {
-      itinerary: {
-        content: result.itinerary,
-        accommodations: result.accommodations,
-        budgetBreakdown: result.budgetBreakdown,
-        formData: {...validatedFields.data, travelers},
-      },
+      itinerary: itineraryData,
       formData: validatedFields.data,
     };
   } catch (error) {

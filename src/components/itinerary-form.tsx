@@ -30,7 +30,6 @@ import {
   Loader2,
   MapPin,
   Wand2,
-  X,
   ChevronDown,
 } from 'lucide-react';
 import { format } from 'date-fns';
@@ -93,6 +92,7 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
       travelers: 1,
       interests: [],
       spots: [],
+      ...initialData,
     },
   });
 
@@ -111,7 +111,7 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
   useEffect(() => {
     if (initialData) {
       for (const [key, value] of Object.entries(initialData)) {
-        if (value) {
+        if (value !== undefined) {
             form.setValue(key as keyof FormSchema, value);
         }
       }
@@ -428,7 +428,7 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
                 render={() => (
                   <FormItem>
                     <div className="mb-2">
-                      <FormLabel>Select your interests</FormLabel>
+                      <FormLabel>Select your interests (Optional)</FormLabel>
                     </div>
                     <div className="grid grid-cols-2 gap-x-4 gap-y-2 sm:grid-cols-4">
                       {interestsList.map((interest) => (
