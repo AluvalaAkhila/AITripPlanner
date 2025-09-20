@@ -6,10 +6,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
-import { useLangStore } from '@/store/language';
-import { getDictionary } from '@/get-dictionary';
+import type { Dictionary } from '@/get-dictionary';
 
-function FlightResults() {
+function FlightResults({ dictionary }: { dictionary: Dictionary }) {
   const searchParams = useSearchParams();
   const from = searchParams.get('from');
   const to = searchParams.get('to');
@@ -20,7 +19,7 @@ function FlightResults() {
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50">
-      <PageHeader dictionary={getDictionary(useLangStore.getState().lang).header}/>
+      <PageHeader dictionary={dictionary.header}/>
       <main className="flex-1">
         <div className="container mx-auto px-4 py-8">
           <div className="mb-4">
@@ -54,10 +53,10 @@ function FlightResults() {
   );
 }
 
-export default function FlightsPage() {
+export default function FlightsPage({ dictionary }: { dictionary: Dictionary }) {
   return (
     <Suspense fallback={<div>Loading...</div>}>
-      <FlightResults />
+      <FlightResults dictionary={dictionary} />
     </Suspense>
   );
 }

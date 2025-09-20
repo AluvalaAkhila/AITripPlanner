@@ -1,16 +1,14 @@
+'use client';
+
 import type { Metadata } from 'next';
 import { Toaster } from '@/components/ui/toaster';
 import './globals.css';
 import { Inter } from 'next/font/google';
 import { getDictionary, type Locale } from '@/get-dictionary';
 import { useLangStore } from '@/store/language';
+import React, { useEffect, useState } from 'react';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-sans' });
-
-export const metadata: Metadata = {
-  title: 'WanderWise',
-  description: 'Your AI-powered personalized trip planner',
-};
 
 export default function RootLayout({
   children,
@@ -19,13 +17,43 @@ export default function RootLayout({
   children: React.ReactNode;
   params: { lang: Locale };
 }>) {
-  const lang = useLangStore.getState().lang;
-  const dictionary = getDictionary(lang);
+  const { lang, setLang } = useLangStore();
+  const [dictionary, setDictionary] =
+    useState<any>(null);
+
+  useEffect(() => {
+    if (params.lang && params.lang !== lang) {
+      setLang(params.lang);
+    }
+  }, [params.lang, lang, setLang]);
+
+  useEffect(() => {
+    getDictionary(lang).then((dict) => {
+      setDictionary(dict);
+    });
+  }, [lang]);
+
+  if (!dictionary) {
+    return null; // Or a loading spinner
+  }
+
+  const childrenWithProps = React.Children.map(children, (child) => {
+    if (React.isValidElement(child)) {
+      return React.cloneElement(child, { dictionary } as {
+        dictionary: any;
+      });
+    }
+    return child;
+  });
 
   return (
     <html lang={lang} suppressHydrationWarning>
+      <head>
+          <title>WanderWise</title>
+          <meta name="description" content="Your AI-powered personalized trip planner" />
+      </head>
       <body className={`${inter.variable} font-sans antialiased`}>
-        {React.cloneElement(children as React.ReactElement, { dictionary })}
+        {childrenWithProps}
         <Toaster />
       </body>
     </html>

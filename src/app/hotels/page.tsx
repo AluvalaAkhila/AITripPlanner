@@ -6,8 +6,9 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
+import type { Dictionary } from '@/get-dictionary';
 
-function HotelResults() {
+function HotelResults({ dictionary }: { dictionary: Dictionary }) {
   const searchParams = useSearchParams();
   const destination = searchParams.get('destination');
   const checkin = searchParams.get('checkin');
@@ -16,7 +17,7 @@ function HotelResults() {
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50">
-      <PageHeader />
+      <PageHeader dictionary={dictionary.header} />
       <main className="flex-1">
         <div className="container mx-auto px-4 py-8">
           <div className="mb-4">
@@ -49,10 +50,10 @@ function HotelResults() {
   );
 }
 
-export default function HotelsPage() {
+export default function HotelsPage({ dictionary }: { dictionary: Dictionary }) {
   return (
     <Suspense fallback={<div>Loading...</div>}>
-      <HotelResults />
+      <HotelResults dictionary={dictionary} />
     </Suspense>
   );
 }
