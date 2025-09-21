@@ -12,14 +12,16 @@ export function PageHeader({ dictionary }: { dictionary: Dictionary['header'] })
       <div className="flex items-center gap-4">
         <LanguageSelector />
         <Button variant="ghost">{dictionary.login}</Button>
-        <Button variant="ghost" size="icon">
-          <Github className="h-5 w-5" />
-          <span className="sr-only">GitHub</span>
+        <Button asChild variant="ghost" size="icon">
+          <Link href="https://github.com/Firebase/studio-apps" target="_blank">
+            <Github className="h-5 w-5" />
+            <span className="sr-only">GitHub</span>
+          </Link>
         </Button>
         <Button asChild variant="ghost">
-          <Link href="/admin">
-            <Shield className="h-6 w-6" />
-            <span className="sr-only">Admin</span>
+          <Link href="/admin" className="flex items-center gap-2">
+            <Shield className="h-5 w-5" />
+            <span>Admin</span>
           </Link>
         </Button>
       </div>
