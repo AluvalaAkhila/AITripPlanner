@@ -1,3 +1,4 @@
+
 {
   "placeholderImages": [
     {
@@ -50,7 +51,9 @@
       "country": "France",
       "visitorCount": "2.1M",
       "imageUrl": "https://picsum.photos/seed/dest-paris/400/300",
-      "imageHint": "Eiffel Tower"
+      "imageHint": "Eiffel Tower",
+      "latitude": 48.8566,
+      "longitude": 2.3522
     },
     {
       "id": "dest-2",
@@ -58,7 +61,9 @@
       "country": "Italy",
       "visitorCount": "1.8M",
       "imageUrl": "https://picsum.photos/seed/dest-rome/400/300",
-      "imageHint": "Colosseum"
+      "imageHint": "Colosseum",
+      "latitude": 41.9028,
+      "longitude": 12.4964
     },
     {
       "id": "dest-3",
@@ -66,7 +71,9 @@
       "country": "Japan",
       "visitorCount": "1.5M",
       "imageUrl": "https://picsum.photos/seed/dest-kyoto/400/300",
-      "imageHint": "Japanese temple"
+      "imageHint": "Japanese temple",
+      "latitude": 35.0116,
+      "longitude": 135.7681
     },
     {
       "id": "dest-4",
@@ -74,7 +81,9 @@
       "country": "Greece",
       "visitorCount": "1.2M",
       "imageUrl": "https://picsum.photos/seed/dest-santorini/400/300",
-      "imageHint": "Greek island"
+      "imageHint": "Greek island",
+      "latitude": 36.3932,
+      "longitude": 25.4615
     }
   ]
 }

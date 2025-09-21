@@ -1,3 +1,4 @@
+
 import data from './placeholder-images.json';
 
 export type ImagePlaceholder = {
@@ -22,6 +23,8 @@ export type PopularDestination = {
   visitorCount: string;
   imageUrl: string;
   imageHint: string;
+  latitude: number;
+  longitude: number;
 };
 
 export const PlaceHolderImages: ImagePlaceholder[] = data.placeholderImages;

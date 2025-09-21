@@ -35,6 +35,7 @@ import { Badge } from '@/components/ui/badge';
 import { Textarea } from './ui/textarea';
 import { useState } from 'react';
 import { BudgetBreakdownDisplay } from './budget-breakdown-display';
+import { EmbeddedMap } from './embedded-map';
 
 type ItineraryDisplayProps = {
   itinerary: ItineraryData;
@@ -43,46 +44,6 @@ type ItineraryDisplayProps = {
   onRegenerate: (formData: FormSchema) => void;
   isRegenerating: boolean;
 };
-
-function EmbeddedMap({
-  center,
-  locations,
-}: {
-  center: Location;
-  locations: (Location & { type: 'activity' | 'accommodation' })[];
-}) {
-  const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
-
-  if (!apiKey) {
-    return (
-      <div className="flex items-center justify-center h-full bg-muted rounded-lg">
-        <p className="text-muted-foreground">Google Maps API key is missing.</p>
-      </div>
-    );
-  }
-
-  const markers = locations
-    .map((loc) => {
-      const color =
-        loc.type === 'accommodation' ? 'blue' : 'red';
-      return `markers=color:${color}%7C${loc.latitude},${loc.longitude}`;
-    })
-    .join('&');
-
-  const mapSrc = `https://www.google.com/maps/embed/v1/view?key=${apiKey}&center=${center.latitude},${center.longitude}&zoom=12&maptype=roadmap&${markers}`;
-
-  return (
-    <iframe
-      width="100%"
-      height="100%"
-      style={{ border: 0 }}
-      loading="lazy"
-      allowFullScreen
-      src={mapSrc}
-      className="rounded-lg"
-    ></iframe>
-  );
-}
 
 export function ItineraryDisplay({
   itinerary,
@@ -110,10 +71,10 @@ export function ItineraryDisplay({
     onRegenerate(updatedFormData);
   };
   
-  const mapLocations = [
+  const mapLocations = itinerary.destinationLocation ? [
     ...itinerary.accommodations.map(h => ({ ...h.location, type: 'accommodation' as const })),
     ...itinerary.content.flatMap(day => day.activities.filter(a => a.location).map(a => ({ ...a.location!, type: 'activity' as const })))
-  ];
+  ] : [];
 
 
   return (
