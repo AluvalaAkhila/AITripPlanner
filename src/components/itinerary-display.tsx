@@ -28,6 +28,7 @@ import {
   FileText,
   Wand2,
   Map as MapIcon,
+  Route,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
@@ -36,6 +37,7 @@ import { Textarea } from './ui/textarea';
 import { useState } from 'react';
 import { BudgetBreakdownDisplay } from './budget-breakdown-display';
 import { EmbeddedMap } from './embedded-map';
+import { DirectionsMap } from './directions-map';
 
 type ItineraryDisplayProps = {
   itinerary: ItineraryData;
@@ -248,6 +250,22 @@ export function ItineraryDisplay({
                   </CardContent>
               </Card>
           )}
+
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Route /> Your Journey
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="h-96">
+                <DirectionsMap 
+                  origin={itinerary.formData.startingPoint} 
+                  destination={itinerary.formData.destination} 
+                />
+              </div>
+            </CardContent>
+          </Card>
 
           {itinerary.budgetBreakdown && (
             <BudgetBreakdownDisplay
