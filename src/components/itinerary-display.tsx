@@ -320,15 +320,17 @@ export function ItineraryDisplay({
                 </CardContent>
               </Card>
             )}
-
-            <Card>
-                <CardHeader>
-                    <CardTitle>Map</CardTitle>
-                </CardHeader>
-                <CardContent className="h-96">
-                    <EmbeddedMap center={itinerary.destinationLocation} locations={mapLocations} />
-                </CardContent>
-            </Card>
+            
+            {itinerary.destinationLocation && (
+              <Card>
+                  <CardHeader>
+                      <CardTitle>Map</CardTitle>
+                  </CardHeader>
+                  <CardContent className="h-96">
+                      <EmbeddedMap center={itinerary.destinationLocation} locations={mapLocations} />
+                  </CardContent>
+              </Card>
+            )}
 
         </div>
       </div>
