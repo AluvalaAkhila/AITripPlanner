@@ -15,4 +15,5 @@ import '@/ai/flows/image-to-text.ts';
 import '@/ai/flows/generate-video-from-image.ts';
 import '@/ai/flows/text-to-speech.ts';
 import '@/ai/flows/text-to-image.ts';
+import '@/ai/flows/suggest-video-prompt.ts';
 import '@/ai/tools/weather.ts';

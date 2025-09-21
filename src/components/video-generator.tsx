@@ -4,46 +4,84 @@ import { useState, useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { UploadCloud, Loader2, Wand2, Film } from 'lucide-react';
-import { generateVideoAction } from '@/app/actions';
+import { UploadCloud, Loader2, Wand2, Film, Lightbulb } from 'lucide-react';
+import { generateVideoAction, suggestVideoPromptAction } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 
 export function VideoGenerator() {
-  const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState<string | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
+  const [previews, setPreviews] = useState<string[]>([]);
   const [prompt, setPrompt] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const [isSuggesting, setIsSuggesting] = useState(false);
   const [result, setResult] = useState<string | null>(null);
   const { toast } = useToast();
 
   const onDrop = useCallback((acceptedFiles: File[]) => {
-    const selectedFile = acceptedFiles[0];
-    if (selectedFile) {
-      setFile(selectedFile);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setPreview(reader.result as string);
-      };
-      reader.readAsDataURL(selectedFile);
+    if (acceptedFiles.length > 0) {
+      setFiles(acceptedFiles);
       setResult(null);
+      const newPreviews: string[] = [];
+      acceptedFiles.forEach(file => {
+        const reader = new FileReader();
+        reader.onloadend = () => {
+          newPreviews.push(reader.result as string);
+          if (newPreviews.length === acceptedFiles.length) {
+            setPreviews(newPreviews);
+          }
+        };
+        reader.readAsDataURL(file);
+      });
     }
   }, []);
 
   const { getRootProps, getInputProps, isDragActive } = useDropzone({
     onDrop,
     accept: { 'image/*': [] },
-    multiple: false,
+    multiple: true,
   });
 
-  const handleGeneration = async () => {
-    if (!file || !prompt) {
+  const handleSuggestPrompt = async () => {
+    if (previews.length === 0) {
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: 'Please upload an image and provide a prompt.',
+        description: 'Please upload at least one image to get a suggestion.',
+      });
+      return;
+    }
+    setIsSuggesting(true);
+    try {
+      const response = await suggestVideoPromptAction({ imageDataUris: previews });
+      if (response.error || !response.result?.suggestion) {
+        toast({
+          variant: 'destructive',
+          title: 'Suggestion Failed',
+          description: response.error || 'Could not suggest a prompt.',
+        });
+      } else {
+        setPrompt(response.result.suggestion);
+      }
+    } catch (e) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'An unexpected error occurred while suggesting a prompt.',
+      });
+    } finally {
+      setIsSuggesting(false);
+    }
+  };
+
+  const handleGeneration = async () => {
+    if (files.length === 0 || !prompt) {
+      toast({
+        variant: 'destructive',
+        title: 'Error',
+        description: 'Please upload images and provide a prompt.',
       });
       return;
     }
@@ -52,11 +90,7 @@ export function VideoGenerator() {
     setResult(null);
 
     try {
-      const reader = new FileReader();
-      reader.readAsDataURL(file);
-      reader.onload = async () => {
-        const base64Image = reader.result as string;
-        const response = await generateVideoAction({ imageDataUri: base64Image, prompt });
+        const response = await generateVideoAction({ imageDataUris: previews, prompt });
         if (response.error) {
           toast({
             variant: 'destructive',
@@ -71,7 +105,6 @@ export function VideoGenerator() {
           })
         }
         setIsLoading(false);
-      };
     } catch (e) {
       toast({
         variant: 'destructive',
@@ -83,8 +116,8 @@ export function VideoGenerator() {
   };
 
   const handleClear = () => {
-    setFile(null);
-    setPreview(null);
+    setFiles([]);
+    setPreviews([]);
     setResult(null);
     setPrompt('');
   };
@@ -97,11 +130,11 @@ export function VideoGenerator() {
             <Film /> AI Video Generator
           </CardTitle>
           <CardDescription>
-            Bring your images to life! Upload a photo, describe the motion you want to see, and let our AI generate a short video.
+            Bring your images to life! Upload one or more photos, describe the motion you want to see, and let our AI generate a short video.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
-          {!preview && (
+          {previews.length === 0 && (
             <div
               {...getRootProps()}
               className={`flex flex-col items-center justify-center p-12 border-2 border-dashed rounded-lg cursor-pointer hover:border-primary transition-colors ${
@@ -112,25 +145,35 @@ export function VideoGenerator() {
               <UploadCloud className="w-12 h-12 text-muted-foreground" />
               <p className="mt-4 text-muted-foreground">
                 {isDragActive
-                  ? 'Drop the image here ...'
-                  : "Drag 'n' drop an image here, or click to select one"}
+                  ? 'Drop the image(s) here ...'
+                  : "Drag 'n' drop images here, or click to select"}
               </p>
             </div>
           )}
 
-          {preview && (
+          {previews.length > 0 && (
             <div className="space-y-4">
-              <div className="relative w-full max-w-md mx-auto aspect-video overflow-hidden rounded-lg">
-                <Image src={preview} alt="Image preview" layout="fill" objectFit="contain" />
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                {previews.map((src, index) => (
+                    <div key={index} className="relative aspect-video w-full overflow-hidden rounded-lg">
+                        <Image src={src} alt={`Image preview ${index + 1}`} layout="fill" objectFit="contain" />
+                    </div>
+                ))}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="prompt">Animation Prompt</Label>
-                <Input
-                  id="prompt"
-                  value={prompt}
-                  onChange={(e) => setPrompt(e.target.value)}
-                  placeholder="e.g., 'make the clouds move', 'gentle zoom in'"
-                />
+                <div className="flex gap-2">
+                    <Input
+                    id="prompt"
+                    value={prompt}
+                    onChange={(e) => setPrompt(e.target.value)}
+                    placeholder="e.g., 'make the clouds move', 'gentle zoom in'"
+                    />
+                    <Button onClick={handleSuggestPrompt} variant="outline" disabled={isSuggesting || isLoading}>
+                        {isSuggesting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Lightbulb className="h-4 w-4" />}
+                        <span className="sr-only">Suggest Prompt</span>
+                    </Button>
+                </div>
               </div>
               <div className="flex justify-center gap-4">
                 <Button onClick={handleGeneration} disabled={isLoading || !prompt}>

@@ -35,20 +35,16 @@ const generateVideoFlow = ai.defineFlow(
     inputSchema: GenerateVideoFromImageInputSchema,
     outputSchema: GenerateVideoFromImageOutputSchema,
   },
-  async ({ prompt, imageDataUri }) => {
+  async ({ prompt, imageDataUris }) => {
+
+    const promptParts = [
+      { text: prompt },
+      ...imageDataUris.map(uri => ({ media: { url: uri } }))
+    ];
     
     let { operation } = await ai.generate({
       model: googleAI.model('veo-2.0-generate-001'),
-      prompt: [
-        {
-          text: prompt,
-        },
-        {
-          media: {
-            url: imageDataUri,
-          },
-        },
-      ],
+      prompt: promptParts,
       config: {
         durationSeconds: 5,
         aspectRatio: '16:9',

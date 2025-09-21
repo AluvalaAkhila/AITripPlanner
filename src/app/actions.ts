@@ -35,6 +35,7 @@ import { imageToText as imageToTextFlow } from '@/ai/flows/image-to-text';
 import { generateVideoFromImage as generateVideoFromImageFlow } from '@/ai/flows/generate-video-from-image';
 import { textToSpeech as textToSpeechFlow } from '@/ai/flows/text-to-speech';
 import { textToImage as textToImageFlow } from '@/ai/flows/text-to-image';
+import { suggestVideoPrompt as suggestVideoPromptFlow } from '@/ai/flows/suggest-video-prompt';
 import {
   formSchema,
   type FormSchema,
@@ -55,6 +56,8 @@ import {
   type TextToSpeechOutput,
   type TextToImageInput,
   type TextToImageOutput,
+  type SuggestVideoPromptInput,
+  type SuggestVideoPromptOutput,
 } from '@/app/types';
 import { format } from 'date-fns';
 import type { Locale } from '@/get-dictionary';
@@ -251,7 +254,7 @@ export async function imageToTextAction(
 export async function generateVideoAction(
   input: GenerateVideoFromImageInput
 ): Promise<{ result?: GenerateVideoFromImageOutput; error?: string }> {
-  if (!input.imageDataUri) {
+  if (!input.imageDataUris || input.imageDataUris.length === 0) {
     return { error: 'No image data provided.' };
   }
   try {
@@ -290,5 +293,20 @@ export async function textToImageAction(
   } catch (error) {
     console.error(error);
     return { error: 'Failed to generate image.' };
+  }
+}
+
+export async function suggestVideoPromptAction(
+  input: SuggestVideoPromptInput
+): Promise<{ result?: SuggestVideoPromptOutput; error?: string }> {
+  if (!input.imageDataUris || input.imageDataUris.length === 0) {
+    return { error: 'No images provided to suggest a prompt.' };
+  }
+  try {
+    const result = await suggestVideoPromptFlow(input);
+    return { result };
+  } catch (error) {
+    console.error(error);
+    return { error: 'Failed to suggest a prompt.' };
   }
 }

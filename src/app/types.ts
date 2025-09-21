@@ -217,10 +217,10 @@ export type ImageToTextOutput = z.infer<typeof ImageToTextOutputSchema>;
 
 export const GenerateVideoFromImageInputSchema = z.object({
   prompt: z.string().describe('The text prompt to guide video generation.'),
-  imageDataUri: z
-    .string()
+  imageDataUris: z
+    .array(z.string())
     .describe(
-      "The source image for the video, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+      "The source images for the video, as data URIs that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
     ),
 });
 export type GenerateVideoFromImageInput = z.infer<typeof GenerateVideoFromImageInputSchema>;
@@ -250,3 +250,13 @@ export const TextToImageOutputSchema = z.object({
   imageUrl: z.string().url().describe('A data URI of the generated image.'),
 });
 export type TextToImageOutput = z.infer<typeof TextToImageOutputSchema>;
+
+export const SuggestVideoPromptInputSchema = z.object({
+  imageDataUris: z.array(z.string()).describe('An array of image data URIs to analyze for a prompt suggestion.'),
+});
+export type SuggestVideoPromptInput = z.infer<typeof SuggestVideoPromptInputSchema>;
+
+export const SuggestVideoPromptOutputSchema = z.object({
+  suggestion: z.string().describe('A creative prompt suggestion for video generation.'),
+});
+export type SuggestVideoPromptOutput = z.infer<typeof SuggestVideoPromptOutputSchema>;
