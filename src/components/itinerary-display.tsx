@@ -69,7 +69,7 @@ function EmbeddedMap({
     })
     .join('&');
 
-  const mapSrc = `https://www.google.com/maps/embed/v1/view?key=${apiKey}&center=${center.latitude},${center.longitude}&zoom=12&${markers}`;
+  const mapSrc = `https://www.google.com/maps/embed/v1/view?key=${apiKey}&center=${center.latitude},${center.longitude}&zoom=12&maptype=roadmap&${markers}`;
 
   return (
     <iframe
