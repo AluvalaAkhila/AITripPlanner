@@ -2,7 +2,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { useForm, useFieldArray } from 'react-hook-form';
 import type { FormSchema } from '@/app/types';
 import { formSchema } from '@/app/types';
 import { Button } from '@/components/ui/button';
@@ -31,6 +31,8 @@ import {
   MapPin,
   Wand2,
   ChevronDown,
+  PlusCircle,
+  XCircle,
 } from 'lucide-react';
 import { format } from 'date-fns';
 import { DateRange } from 'react-day-picker';
@@ -71,13 +73,9 @@ type ItineraryFormProps = {
 };
 
 export function ItineraryForm({ onSubmit, isSubmitting, initialData }: ItineraryFormProps) {
-  const [startSuggestions, setStartSuggestions] = useState<string[]>([]);
-  const [isStartLoading, setIsStartLoading] = useState(false);
-  const [showStartSuggestions, setShowStartSuggestions] = useState(false);
-
-  const [destSuggestions, setDestSuggestions] = useState<string[]>([]);
-  const [isDestLoading, setIsDestLoading] = useState(false);
-  const [showDestSuggestions, setShowDestSuggestions] = useState(false);
+  const [suggestions, setSuggestions] = useState<{ [key: string]: string[] }>({});
+  const [isLoading, setIsLoading] = useState<{ [key: string]: boolean }>({});
+  const [showSuggestions, setShowSuggestions] = useState<{ [key: string]: boolean }>({});
 
   const [famousSpots, setFamousSpots] = useState<string[]>([]);
   const [isSpotsLoading, setIsSpotsLoading] = useState(false);
@@ -86,7 +84,7 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
     resolver: zodResolver(formSchema),
     defaultValues: {
       startingPoint: '',
-      destination: '',
+      destinations: [{ value: '' }],
       budget: 1000,
       currency: 'USD',
       travelers: 1,
@@ -96,69 +94,80 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
     },
   });
 
-  const handleFetchFamousSpots = useCallback(async (destination: string) => {
-    if (destination.length < 3) {
-      setFamousSpots([]);
-      form.setValue('spots', []);
-      return;
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: 'destinations',
+  });
+
+  const watchDestinations = form.watch('destinations');
+
+  const handleFetchFamousSpots = useCallback(async (destinations: {value: string}[]) => {
+    const firstDestination = destinations?.[0]?.value;
+    if (firstDestination && firstDestination.length >= 3) {
+        setIsSpotsLoading(true);
+        const { spots } = await getFamousSpots(firstDestination);
+        setFamousSpots(spots || []);
+        setIsSpotsLoading(false);
+    } else {
+        setFamousSpots([]);
+        form.setValue('spots', []);
     }
-    setIsSpotsLoading(true);
-    const { spots } = await getFamousSpots(destination);
-    setFamousSpots(spots || []);
-    setIsSpotsLoading(false);
   }, [form]);
+  
+  useEffect(() => {
+    handleFetchFamousSpots(watchDestinations);
+  }, [watchDestinations, handleFetchFamousSpots]);
+
 
   useEffect(() => {
     if (initialData) {
-      for (const [key, value] of Object.entries(initialData)) {
+      const { destinations, ...rest } = initialData;
+      for (const [key, value] of Object.entries(rest)) {
         if (value !== undefined) {
             form.setValue(key as keyof FormSchema, value);
         }
       }
-      if (initialData.destination) {
-        handleFetchFamousSpots(initialData.destination);
+      if (destinations && destinations.length > 0) {
+        form.setValue('destinations', destinations);
+      } else if (initialData.destination) {
+        // Handle case where it's populated from popular destinations
+        form.setValue('destinations', [{ value: initialData.destination }]);
       }
     }
-  }, [initialData, form, handleFetchFamousSpots]);
+  }, [initialData, form]);
 
   const fetchSuggestions = useCallback(async (
-    query: string, 
-    setter: React.Dispatch<React.SetStateAction<string[]>>,
-    loadingSetter: React.Dispatch<React.SetStateAction<boolean>>,
-    showSetter: React.Dispatch<React.SetStateAction<boolean>>
+    query: string,
+    key: string
   ) => {
     if (query.length < 2) {
-      setter([]);
-      showSetter(false);
+      setSuggestions(prev => ({...prev, [key]: []}));
+      setShowSuggestions(prev => ({...prev, [key]: false}));
       return;
     }
-    loadingSetter(true);
-    const { suggestions } = await getLocationSuggestions(query);
-    setter(suggestions || []);
-    showSetter(true);
-    loadingSetter(false);
+    setIsLoading(prev => ({...prev, [key]: true}));
+    const { suggestions: newSuggestions } = await getLocationSuggestions(query);
+    setSuggestions(prev => ({...prev, [key]: newSuggestions || []}));
+    setShowSuggestions(prev => ({...prev, [key]: true}));
+    setIsLoading(prev => ({...prev, [key]: false}));
   }, []);
 
-  const [debouncedFetchStart] = useDebounce((query: string) => fetchSuggestions(query, setStartSuggestions, setIsStartLoading, setShowStartSuggestions), 300);
-  const [debouncedFetchDest] = useDebounce((query: string) => {
-    fetchSuggestions(query, setDestSuggestions, setIsDestLoading, setShowDestSuggestions);
-    handleFetchFamousSpots(query);
-  }, 500);
+  const [debouncedFetch] = useDebounce(fetchSuggestions, 300);
 
   return (
     <div className="w-full max-w-5xl animate-in fade-in-50 duration-500">
        <Form {...form}>
         <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6 rounded-2xl border bg-card p-6 shadow-lg">
-          <div className="grid grid-cols-1 gap-4 items-start sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-12">
+          <div className="grid grid-cols-1 gap-4 items-start sm:grid-cols-2 lg:grid-cols-2">
             <FormField
               control={form.control}
               name="startingPoint"
               render={({ field }) => (
-                <FormItem className="lg:col-span-3">
+                <FormItem>
                   <FormLabel>Starting Point</FormLabel>
                    <Popover
-                    open={showStartSuggestions && startSuggestions.length > 0}
-                    onOpenChange={setShowStartSuggestions}
+                    open={showSuggestions['start'] && suggestions['start']?.length > 0}
+                    onOpenChange={(open) => setShowSuggestions(prev => ({...prev, 'start': open}))}
                   >
                     <PopoverAnchor>
                       <FormControl>
@@ -168,15 +177,15 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
                             {...field}
                             onChange={(e) => {
                               field.onChange(e);
-                              debouncedFetchStart(e.target.value);
+                              debouncedFetch(e.target.value, 'start');
                             }}
                             onBlur={() => {
-                                setTimeout(() => setShowStartSuggestions(false), 200)
+                                setTimeout(() => setShowSuggestions(prev => ({...prev, 'start': false})), 200)
                             }}
                             autoComplete="off"
                             className="h-12"
                           />
-                          {isStartLoading && (
+                          {isLoading['start'] && (
                             <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin" />
                           )}
                         </div>
@@ -186,14 +195,13 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
                       className="w-[--radix-popover-trigger-width] p-1"
                       align="start"
                     >
-                      {startSuggestions.map((suggestion, index) => (
+                      {suggestions['start']?.map((suggestion, index) => (
                         <div
                           key={index}
                           className="flex items-center gap-2 p-2 rounded-md cursor-pointer hover:bg-muted"
                           onMouseDown={() => {
                             form.setValue('startingPoint', suggestion)
-                            setStartSuggestions([]);
-                            setShowStartSuggestions(false);
+                            setShowSuggestions(prev => ({...prev, 'start': false}));
                           }}
                         >
                           <MapPin className="h-4 w-4 text-muted-foreground" />
@@ -207,153 +215,173 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
               )}
             />
             
-            <FormField
-              control={form.control}
-              name="destination"
-              render={({ field }) => (
-                <FormItem className="lg:col-span-3">
-                  <FormLabel>Destination</FormLabel>
-                  <Popover
-                    open={showDestSuggestions && destSuggestions.length > 0}
-                    onOpenChange={setShowDestSuggestions}
-                  >
-                    <PopoverAnchor>
-                      <FormControl>
-                        <div className="relative">
-                          <Input
-                            placeholder="e.g., Paris, France"
-                            {...field}
-                            onChange={(e) => {
-                              field.onChange(e);
-                              debouncedFetchDest(e.target.value);
-                            }}
-                             onBlur={() => {
-                                setTimeout(() => setShowDestSuggestions(false), 200)
-                            }}
-                            autoComplete="off"
-                            className="h-12"
-                          />
-                          {isDestLoading && (
-                            <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin" />
-                          )}
-                        </div>
-                      </FormControl>
-                    </PopoverAnchor>
-                    <PopoverContent
-                      className="w-[--radix-popover-trigger-width] p-1"
-                      align="start"
-                    >
-                      {destSuggestions.map((suggestion, index) => (
-                        <div
-                          key={index}
-                          className="flex items-center gap-2 p-2 rounded-md cursor-pointer hover:bg-muted"
-                          onMouseDown={() => {
-                             form.setValue('destination', suggestion);
-                             setDestSuggestions([]);
-                             setShowDestSuggestions(false);
-                             handleFetchFamousSpots(suggestion);
-                          }}
-                        >
-                          <MapPin className="h-4 w-4 text-muted-foreground" />
-                          <span>{suggestion}</span>
-                        </div>
-                      ))}
-                    </PopoverContent>
-                  </Popover>
-
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            <FormField
-              control={form.control}
-              name="travelDates"
-              render={({ field }) => (
-                <FormItem className="lg:col-span-3">
-                  <FormLabel>Travel Dates</FormLabel>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <FormControl>
-                        <Button
-                          variant={'outline'}
-                          className={cn(
-                            'w-full justify-start text-left font-normal h-12',
-                            !field.value && 'text-muted-foreground'
-                          )}
-                        >
-                          <CalendarIcon className="mr-2 h-4 w-4" />
-                          {field.value?.from ? (
-                            field.value.to ? (
-                              <>
-                                {format(field.value.from, 'LLL dd, y')} -{' '}
-                                {format(field.value.to, 'LLL dd, y')}
-                              </>
-                            ) : (
-                              format(field.value.from, 'LLL dd, y')
-                            )
-                          ) : (
-                            <span>Pick a date range</span>
-                          )}
-                        </Button>
-                      </FormControl>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-auto p-0" align="start">
-                      <Calendar
-                        initialFocus
-                        mode="range"
-                        defaultMonth={field.value?.from}
-                        selected={field.value as DateRange}
-                        onSelect={field.onChange}
-                        numberOfMonths={2}
-                      />
-                    </PopoverContent>
-                  </Popover>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-             <div className="lg:col-span-3 flex gap-2 items-end">
+            <div className="space-y-4">
+              {fields.map((field, index) => (
                 <FormField
+                  key={field.id}
                   control={form.control}
-                  name="budget"
-                  render={({ field }) => (
-                    <FormItem className="flex-grow">
-                      <FormLabel>Budget</FormLabel>
-                      <FormControl>
-                        <Input
-                          type="number"
-                          placeholder="e.g., 2000"
-                          {...field}
-                          className="h-12"
-                        />
-                      </FormControl>
+                  name={`destinations.${index}.value`}
+                  render={({ field: renderField }) => (
+                    <FormItem>
+                      <FormLabel>Destination {index > 0 ? index + 1 : ''}</FormLabel>
+                       <Popover
+                        open={showSuggestions[`dest-${index}`] && suggestions[`dest-${index}`]?.length > 0}
+                        onOpenChange={(open) => setShowSuggestions(prev => ({...prev, [`dest-${index}`]: open}))}
+                      >
+                        <PopoverAnchor>
+                          <FormControl>
+                            <div className="relative flex items-center">
+                              <Input
+                                placeholder="e.g., Paris, France"
+                                {...renderField}
+                                onChange={(e) => {
+                                  renderField.onChange(e);
+                                  debouncedFetch(e.target.value, `dest-${index}`);
+                                }}
+                                onBlur={() => {
+                                    setTimeout(() => setShowSuggestions(prev => ({...prev, [`dest-${index}`]: false})), 200)
+                                }}
+                                autoComplete="off"
+                                className="h-12"
+                              />
+                               {isLoading[`dest-${index}`] && (
+                                <Loader2 className="absolute right-3 top-1/2 -translate-y-1/2 h-4 w-4 animate-spin" />
+                              )}
+                              {fields.length > 1 && (
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="icon"
+                                  className="ml-2"
+                                  onClick={() => remove(index)}
+                                >
+                                  <XCircle className="h-5 w-5 text-destructive" />
+                                </Button>
+                              )}
+                            </div>
+                          </FormControl>
+                        </PopoverAnchor>
+                        <PopoverContent
+                          className="w-[--radix-popover-trigger-width] p-1"
+                          align="start"
+                        >
+                          {suggestions[`dest-${index}`]?.map((suggestion) => (
+                            <div
+                              key={suggestion}
+                              className="flex items-center gap-2 p-2 rounded-md cursor-pointer hover:bg-muted"
+                              onMouseDown={() => {
+                                 form.setValue(`destinations.${index}.value`, suggestion);
+                                 setShowSuggestions(prev => ({...prev, [`dest-${index}`]: false}));
+                              }}
+                            >
+                              <MapPin className="h-4 w-4 text-muted-foreground" />
+                              <span>{suggestion}</span>
+                            </div>
+                          ))}
+                        </PopoverContent>
+                      </Popover>
+
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-                <FormField
-                  control={form.control}
-                  name="currency"
-                  render={({ field }) => (
-                    <FormItem className="w-28 flex-shrink-0">
-                      <FormLabel>&nbsp;</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger className='h-12'>
-                            <SelectValue placeholder="Currency" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          {currencies.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
+              ))}
+              <Button type="button" variant="outline" onClick={() => append({ value: '' })}>
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Add Destination
+              </Button>
+            </div>
+            
           </div>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                 <FormField
+                  control={form.control}
+                  name="travelDates"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Travel Dates</FormLabel>
+                      <Popover>
+                        <PopoverTrigger asChild>
+                          <FormControl>
+                            <Button
+                              variant={'outline'}
+                              className={cn(
+                                'w-full justify-start text-left font-normal h-12',
+                                !field.value && 'text-muted-foreground'
+                              )}
+                            >
+                              <CalendarIcon className="mr-2 h-4 w-4" />
+                              {field.value?.from ? (
+                                field.value.to ? (
+                                  <>
+                                    {format(field.value.from, 'LLL dd, y')} -{' '}
+                                    {format(field.value.to, 'LLL dd, y')}
+                                  </>
+                                ) : (
+                                  format(field.value.from, 'LLL dd, y')
+                                )
+                              ) : (
+                                <span>Pick a date range</span>
+                              )}
+                            </Button>
+                          </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0" align="start">
+                          <Calendar
+                            initialFocus
+                            mode="range"
+                            defaultMonth={field.value?.from}
+                            selected={field.value as DateRange}
+                            onSelect={field.onChange}
+                            numberOfMonths={2}
+                          />
+                        </PopoverContent>
+                      </Popover>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <div className="flex gap-2 items-end">
+                    <FormField
+                      control={form.control}
+                      name="budget"
+                      render={({ field }) => (
+                        <FormItem className="flex-grow">
+                          <FormLabel>Budget</FormLabel>
+                          <FormControl>
+                            <Input
+                              type="number"
+                              placeholder="e.g., 2000"
+                              {...field}
+                              className="h-12"
+                            />
+                          </FormControl>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="currency"
+                      render={({ field }) => (
+                        <FormItem className="w-28 flex-shrink-0">
+                          <FormLabel>&nbsp;</FormLabel>
+                          <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <FormControl>
+                              <SelectTrigger className='h-12'>
+                                <SelectValue placeholder="Currency" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {currencies.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+            </div>
             {(famousSpots.length > 0 || isSpotsLoading) && (
                  <FormField
                     control={form.control}
@@ -361,7 +389,7 @@ export function ItineraryForm({ onSubmit, isSubmitting, initialData }: Itinerary
                     render={({ field }) => (
                         <FormItem>
                             <FormLabel>Famous Spots (Optional)</FormLabel>
-                            <FormDescription>Select specific spots you want to visit.</FormDescription>
+                            <FormDescription>Select specific spots you want to visit in your first destination.</FormDescription>
                             <Popover>
                                 <PopoverTrigger asChild>
                                     <FormControl>

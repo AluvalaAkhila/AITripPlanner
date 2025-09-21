@@ -16,7 +16,8 @@ import { getWeatherForecast } from '@/ai/tools/weather';
 
 const GeneratePersonalizedItineraryInputSchema = z.object({
   startingPoint: z.string().describe('The starting location for the trip.'),
-  destination: z.string().describe('The desired travel destination.'),
+  destination: z.string().describe('The primary destination, used for weather lookup and map centering.'),
+  destinations: z.array(z.string()).describe('An array of all the destinations the user wants to visit in their trip. This is the main list of places to include in the itinerary.'),
   travelDates: z
     .string()
     .describe('The travel dates (e.g., MM/DD/YYYY-MM/DD/YYYY).'),
@@ -95,12 +96,12 @@ const prompt = ai.definePrompt({
   tools: [getWeatherForecast],
   input: {schema: GeneratePersonalizedItineraryInputSchema},
   output: {schema: GeneratePersonalizedItineraryOutputSchema},
-  prompt: `You are an expert travel planner. Generate a personalized itinerary for a user.
+  prompt: `You are an expert travel planner specializing in multi-city trips. Generate a personalized itinerary for a user.
 Your primary goal is to be helpful, so you should make a best effort to understand the user's request, even if the starting point or destination have spelling mistakes. Infer the correct locations. For example, if the user types "Parris, Frnce", you should interpret this as "Paris, France".
 
-First, determine the weather for the user's destination during their travel dates using the getWeatherForecast tool. You MUST use this tool.
+First, determine the weather for the user's primary destination ({{{destination}}}) during their travel dates using the getWeatherForecast tool. You MUST use this tool.
 
-Then, generate the itinerary and other details.
+Then, generate the itinerary and other details. The itinerary MUST incorporate all the cities listed in the 'destinations' array.
 
 {{#if language}}
 You MUST generate all text content (titles, descriptions, reviews) in the user's specified language: {{{language}}}.
@@ -113,30 +114,32 @@ Feedback: {{{feedback}}}
 
 User's trip details:
 - Starting Point: {{{startingPoint}}}
-- Destination: {{{destination}}}
+- Destinations: {{#each destinations}}{{{this}}}{{#unless @last}}, {{/unless}}{{/each}}
 - Travel Dates: {{{travelDates}}}
 - Budget: {{{budget}}} {{{currency}}}
 - General Interests: {{#if interests}}{{{interests}}}{{else}}General Sightseeing{{/if}}
 {{#if spots}}- Specific spots to visit: {{{spots}}}{{/if}}
 
 Your tasks:
-1.  **Get Destination Coordinates & Weather**:
-    - Determine the central latitude and longitude for the main destination. You MUST provide this in the 'destinationLocation' output field.
-    - Call the getWeatherForecast tool with the destination and travel dates to get the weather forecast.
+1.  **Get Main Destination Coordinates & Weather**:
+    - The 'destination' field ({{{destination}}}) is the primary destination. Determine its central latitude and longitude. You MUST provide this in the 'destinationLocation' output field.
+    - Call the getWeatherForecast tool with this primary destination and travel dates to get the weather forecast.
 
-2.  **Create a detailed day-by-day itinerary.**
-    - The first day must include travel from the starting point to the destination. Recommend the most sensible mode of transport (flight, train, etc.) based on distance and budget.
+2.  **Create a detailed day-by-day itinerary covering all destinations.**
+    - Create a logical route between the cities listed in the 'destinations' array.
+    - The first day must include travel from the starting point to the first destination.
+    - Include travel days between cities in the itinerary. Recommend the most sensible mode of transport (flight, train, etc.) based on distance and budget.
     - Each activity should be an object with a description and optional coordinates. You MUST provide coordinates for landmarks, museums, parks, etc.
     - If the user has specified spots to visit, you MUST prioritize including them in the itinerary. Build the rest of the activities around these selected spots and find their coordinates.
 
-3.  **Suggest 3-5 accommodation options** that fit the user's budget. For each, you MUST provide:
+3.  **Suggest 3-5 accommodation options** that fit the user's budget, primarily for the main destination but you can include options for other cities if it makes sense. For each, you MUST provide:
     - Name, Area, Distance from city center, Rating (1-5), a one-sentence review summary.
     - A placeholder image URL from https://picsum.photos/seed/<seed>/400/300 (use a different random seed for each).
     - A 1-2 word image hint.
     - The latitude and longitude coordinates for each hotel.
 
 4.  **Provide a budget breakdown.**
-    - Estimate the costs for the following categories: Transport, Accommodation, Activities, and Food.
+    - Estimate the costs for the following categories: Transport, Accommodation, Activities, and Food. This should cover the entire multi-city trip.
     - The sum of these categories should be the 'total' field.
     - Ensure the 'total' estimated cost aligns with the user's overall budget.
 

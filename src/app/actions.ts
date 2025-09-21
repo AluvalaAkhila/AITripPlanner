@@ -49,11 +49,16 @@ export async function generateItineraryAction(
     return { error: `${firstError.path.join('.')}: ${firstError.message}` };
   }
 
-  const { startingPoint, destination, travelDates, budget, currency, interests, spots, feedback, travelers } = validatedFields.data;
+  const { startingPoint, destinations, travelDates, budget, currency, interests, spots, feedback, travelers } = validatedFields.data;
+
+  const destinationNames = destinations.map(d => d.value).join(', ');
 
   const aiInput: GeneratePersonalizedItineraryInput = {
     startingPoint,
-    destination,
+    // The main destination for overview purposes will be the first one.
+    // The prompt will receive all destinations.
+    destination: destinations[0].value, 
+    destinations: destinations.map(d => d.value),
     travelDates: `${format(travelDates.from, 'MM/dd/yyyy')} - ${format(
       travelDates.to,
       'MM/dd/yyyy'
@@ -74,11 +79,11 @@ export async function generateItineraryAction(
       budgetBreakdown: result.budgetBreakdown,
       weather: result.weather,
       destinationLocation: result.destinationLocation,
-      formData: { ...validatedFields.data, travelers }, 
+      formData: { ...validatedFields.data, travelers, destination: destinationNames }, 
     };
     return {
       itinerary: itineraryData,
-      formData: validatedFields.data,
+      formData: { ...validatedFields.data, destination: destinationNames },
     };
   } catch (error) {
     console.error(error);

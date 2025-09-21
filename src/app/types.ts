@@ -1,8 +1,10 @@
+
 import { z } from 'zod';
 
 export const formSchema = z.object({
   startingPoint: z.string().min(1, 'Starting point is required.'),
-  destination: z.string().min(1, 'Destination is required.'),
+  destinations: z.array(z.object({ value: z.string().min(1, 'Destination is required.') })).min(1, 'At least one destination is required.'),
+  destination: z.string().optional(), // for ItineraryData compatibility
   travelDates: z.object(
     {
       from: z.date({ required_error: 'Start date is required.' }),
@@ -80,7 +82,8 @@ export type ItineraryData = {
 
 const GeneratePersonalizedItineraryInputSchema = z.object({
   startingPoint: z.string().describe('The starting location for the trip.'),
-  destination: z.string().describe('The desired travel destination.'),
+  destination: z.string().describe('The main, primary travel destination for weather and overview purposes.'),
+  destinations: z.array(z.string()).describe('An array of all the destinations the user wants to visit in their trip.'),
   travelDates: z.string().describe('The travel dates (e.g., MM/DD/YYYY-MM/DD/YYYY).'),
   budget: z.number().describe('The budget for the trip.'),
   currency: z.string().describe('The currency for the budget (e.g., USD, EUR).'),
