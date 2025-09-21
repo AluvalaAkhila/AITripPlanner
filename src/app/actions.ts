@@ -33,6 +33,7 @@ import {
 } from '@/ai/flows/find-best-hotel';
 import { imageToText as imageToTextFlow } from '@/ai/flows/image-to-text';
 import { generateVideoFromImage as generateVideoFromImageFlow } from '@/ai/flows/generate-video-from-image';
+import { textToSpeech as textToSpeechFlow } from '@/ai/flows/text-to-speech';
 import {
   formSchema,
   type FormSchema,
@@ -49,6 +50,8 @@ import {
   type ImageToTextOutput,
   type GenerateVideoFromImageInput,
   type GenerateVideoFromImageOutput,
+  type TextToSpeechInput,
+  type TextToSpeechOutput,
 } from '@/app/types';
 import { format } from 'date-fns';
 import type { Locale } from '@/get-dictionary';
@@ -254,5 +257,20 @@ export async function generateVideoAction(
   } catch (error) {
     console.error(error);
     return { error: 'Failed to generate video.' };
+  }
+}
+
+export async function textToSpeechAction(
+  input: TextToSpeechInput
+): Promise<{ result?: TextToSpeechOutput; error?: string }> {
+  if (!input.text) {
+    return { error: 'No text provided.' };
+  }
+  try {
+    const result = await textToSpeechFlow(input);
+    return { result };
+  } catch (error) {
+    console.error(error);
+    return { error: 'Failed to generate audio.' };
   }
 }

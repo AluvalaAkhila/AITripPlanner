@@ -41,6 +41,7 @@ import { BudgetBreakdownDisplay } from './budget-breakdown-display';
 import { EmbeddedMap } from './embedded-map';
 import { DirectionsMap } from './directions-map';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
+import { VoiceAssistant } from './voice-assistant';
 
 type ItineraryDisplayProps = {
   itinerary: ItineraryData;
@@ -126,8 +127,9 @@ export function ItineraryDisplay({
                       <div className="absolute left-4 -translate-x-1/2 w-8 h-8 rounded-full bg-primary text-primary-foreground flex items-center justify-center font-bold z-10 ring-8 ring-background">
                         {day.day}
                       </div>
-                      <div className="pl-12">
+                      <div className="pl-12 flex items-center gap-4">
                         <h3 className="font-bold text-2xl text-primary">{`Day ${day.day}: ${day.title}`}</h3>
+                        <VoiceAssistant textToRead={day.activities.map(a => a.description).join(' ')} />
                       </div>
                     </div>
                     <div className="pl-12 mt-4 space-y-4">

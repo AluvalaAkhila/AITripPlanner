@@ -13,4 +13,5 @@ import '@/ai/flows/find-best-flight.ts';
 import '@/ai/flows/find-best-hotel.ts';
 import '@/ai/flows/image-to-text.ts';
 import '@/ai/flows/generate-video-from-image.ts';
+import '@/ai/flows/text-to-speech.ts';
 import '@/ai/tools/weather.ts';

@@ -229,3 +229,14 @@ export const GenerateVideoFromImageOutputSchema = z.object({
   videoUrl: z.string().url().describe('A data URI of the generated MP4 video.'),
 });
 export type GenerateVideoFromImageOutput = z.infer<typeof GenerateVideoFromImageOutputSchema>;
+
+
+export const TextToSpeechInputSchema = z.object({
+  text: z.string().describe('The text to be converted to speech.'),
+});
+export type TextToSpeechInput = z.infer<typeof TextToSpeechInputSchema>;
+
+export const TextToSpeechOutputSchema = z.object({
+  audioUrl: z.string().url().describe('A data URI of the generated WAV audio.'),
+});
+export type TextToSpeechOutput = z.infer<typeof TextToSpeechOutputSchema>;
