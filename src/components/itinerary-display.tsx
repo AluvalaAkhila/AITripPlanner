@@ -194,7 +194,7 @@ export function ItineraryDisplay({
                 regenerate your itinerary.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
+            <CardContent>
               <Textarea
                 placeholder="e.g., 'More outdoor activities', 'Less museums, more cafes', 'A more relaxed pace on day 3'"
                 value={feedback}
@@ -210,67 +210,81 @@ export function ItineraryDisplay({
         </div>
 
         <div className="space-y-8">
-          <Card className="relative">
-            {itinerary.weather && (
-              <div className="absolute top-4 right-4 flex items-center gap-2 rounded-full bg-background/80 px-3 py-1 text-sm backdrop-blur-sm">
-                <Sun className="h-5 w-5 text-yellow-500" />
-                <span className="font-medium">{itinerary.weather.averageTempF}°F</span>
-                <span className="text-muted-foreground">/ {itinerary.weather.averageTempC}°C</span>
-              </div>
-            )}
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <MapIcon /> Trip Overview
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex items-center gap-2">
-                <PlaneTakeoff className="h-5 w-5 text-primary" />
-                <span>From {itinerary.formData.startingPoint}</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Calendar className="h-5 w-5 text-primary" />
-                <span>
-                  {format(itinerary.formData.travelDates.from, 'MMM d, yyyy')} -{' '}
-                  {format(itinerary.formData.travelDates.to, 'MMM d, yyyy')}
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Wallet className="h-5 w-5 text-primary" />
-                <span>
-                  ${itinerary.formData.budget.toLocaleString()}{' '}
-                  {itinerary.formData.currency} Budget
-                </span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Users className="h-5 w-5 text-primary" />
-                <span>{itinerary.formData.travelers} Traveler(s)</span>
-              </div>
-              <div className="flex items-center gap-2">
-                <Sparkles className="h-5 w-5 text-primary" />
-                <div className="flex flex-wrap gap-2">
-                  {itinerary.formData.interests?.map((interest) => (
-                    <Badge key={interest} variant="secondary">
-                      {interest}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-              {itinerary.formData.spots &&
-                itinerary.formData.spots.length > 0 && (
-                  <div className="flex items-start gap-2">
-                    <Landmark className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
-                    <div className="flex flex-wrap gap-2">
-                      {itinerary.formData.spots.map((spot) => (
-                        <Badge key={spot} variant="outline">
-                          {spot}
-                        </Badge>
-                      ))}
-                    </div>
-                  </div>
-                )}
-            </CardContent>
-          </Card>
+          
+          {itinerary.destinationLocation && (
+              <Card>
+                  <CardHeader>
+                      <CardTitle className="flex items-center gap-2">
+                        <MapIcon />
+                        Trip Overview & Map
+                      </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                      <div className="h-96 -mx-6 -mt-6">
+                        <EmbeddedMap center={itinerary.destinationLocation} locations={mapLocations} />
+                      </div>
+                      <div className="space-y-4 pt-6">
+                        {itinerary.weather && (
+                          <div className="flex items-center justify-between gap-2 rounded-lg bg-muted p-3">
+                            <div className='flex items-center gap-2'>
+                              <Sun className="h-5 w-5 text-yellow-500" />
+                              <span className='font-medium'>{itinerary.weather.condition}</span>
+                            </div>
+                            <div className='font-medium'>
+                              <span >{itinerary.weather.averageTempF}°F</span>
+                              <span className="text-muted-foreground"> / {itinerary.weather.averageTempC}°C</span>
+                            </div>
+                          </div>
+                        )}
+                         <div className="flex items-center gap-2">
+                            <PlaneTakeoff className="h-5 w-5 text-primary" />
+                            <span>From {itinerary.formData.startingPoint}</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Calendar className="h-5 w-5 text-primary" />
+                            <span>
+                              {format(itinerary.formData.travelDates.from, 'MMM d, yyyy')} -{' '}
+                              {format(itinerary.formData.travelDates.to, 'MMM d, yyyy')}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Wallet className="h-5 w-5 text-primary" />
+                            <span>
+                              ${itinerary.formData.budget.toLocaleString()}{' '}
+                              {itinerary.formData.currency} Budget
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Users className="h-5 w-5 text-primary" />
+                            <span>{itinerary.formData.travelers} Traveler(s)</span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <Sparkles className="h-5 w-5 text-primary" />
+                            <div className="flex flex-wrap gap-2">
+                              {itinerary.formData.interests?.map((interest) => (
+                                <Badge key={interest} variant="secondary">
+                                  {interest}
+                                </Badge>
+                              ))}
+                            </div>
+                          </div>
+                          {itinerary.formData.spots &&
+                            itinerary.formData.spots.length > 0 && (
+                              <div className="flex items-start gap-2">
+                                <Landmark className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
+                                <div className="flex flex-wrap gap-2">
+                                  {itinerary.formData.spots.map((spot) => (
+                                    <Badge key={spot} variant="outline">
+                                      {spot}
+                                    </Badge>
+                                  ))}
+                                </div>
+                              </div>
+                            )}
+                      </div>
+                  </CardContent>
+              </Card>
+          )}
 
           {itinerary.budgetBreakdown && (
             <BudgetBreakdownDisplay
@@ -287,9 +301,9 @@ export function ItineraryDisplay({
                     <Hotel /> Accommodation Options
                   </CardTitle>
                 </CardHeader>
-                <CardContent className="space-y-6">
+                <CardContent>
                   {itinerary.accommodations.map((hotel, index) => (
-                    <Card key={index} className="overflow-hidden">
+                    <Card key={index} className="overflow-hidden mb-6">
                       <Image
                         src={hotel.imageUrl}
                         alt={`Photo of ${hotel.name}`}
@@ -321,22 +335,10 @@ export function ItineraryDisplay({
               </Card>
             )}
             
-            {itinerary.destinationLocation && (
-              <Card>
-                  <CardHeader>
-                      <CardTitle className="flex items-center gap-2">
-                        <MapIcon />
-                        Map
-                      </CardTitle>
-                  </CardHeader>
-                  <CardContent className="h-96">
-                      <EmbeddedMap center={itinerary.destinationLocation} locations={mapLocations} />
-                  </CardContent>
-              </Card>
-            )}
-
         </div>
       </div>
     </div>
   );
 }
+
+    
