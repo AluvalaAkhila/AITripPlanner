@@ -22,14 +22,12 @@ export function EmbeddedMap({ center, locations = [], zoom = 12 }: EmbeddedMapPr
     );
   }
 
-  const markers = locations
-    .map((loc) => {
-      const color = loc.type === 'accommodation' ? 'blue' : 'red';
-      return `markers=color:${color}%7C${loc.latitude},${loc.longitude}`;
-    })
-    .join('&');
+  const query = locations
+    .map(loc => `${loc.latitude},${loc.longitude}`)
+    .join('|');
 
-  const mapSrc = `https://www.google.com/maps/embed/v1/view?key=${apiKey}&center=${center.latitude},${center.longitude}&zoom=${zoom}&maptype=roadmap&${markers}`;
+  const mapSrc = `https://www.google.com/maps/embed/v1/search?key=${apiKey}&q=${encodeURIComponent(query)}&center=${center.latitude},${center.longitude}&zoom=${zoom}`;
+
 
   return (
     <iframe
