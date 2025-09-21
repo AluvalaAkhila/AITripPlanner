@@ -1,3 +1,4 @@
+
 import { z } from 'zod';
 
 export const formSchema = z.object({
@@ -196,3 +197,19 @@ export const FindBestHotelOutputSchema = z.object({
     bookingUrl: z.string().url().describe('A dummy booking URL.'),
 });
 export type FindBestHotelOutput = z.infer<typeof FindBestHotelOutputSchema>;
+
+export const ImageToTextInputSchema = z.object({
+  imageDataUri: z
+    .string()
+    .describe(
+      "A photo containing text, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+    ),
+  targetLanguage: z.string().optional().describe('An optional language to translate the extracted text into (e.g., "en", "es").'),
+});
+export type ImageToTextInput = z.infer<typeof ImageToTextInputSchema>;
+
+export const ImageToTextOutputSchema = z.object({
+  text: z.string().describe('The text extracted from the image.'),
+  translatedText: z.string().optional().describe('The translated text, if a target language was provided.'),
+});
+export type ImageToTextOutput = z.infer<typeof ImageToTextOutputSchema>;

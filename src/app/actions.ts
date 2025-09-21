@@ -31,6 +31,7 @@ import {
 import {
   findBestHotel as findBestHotelFlow,
 } from '@/ai/flows/find-best-hotel';
+import { imageToText as imageToTextFlow } from '@/ai/flows/image-to-text';
 import {
   formSchema,
   type FormSchema,
@@ -43,6 +44,8 @@ import {
   type FindBestFlightOutput,
   type FindBestHotelInput,
   type FindBestHotelOutput,
+  type ImageToTextInput,
+  type ImageToTextOutput,
 } from '@/app/types';
 import { format } from 'date-fns';
 import type { Locale } from '@/get-dictionary';
@@ -218,5 +221,20 @@ export async function findBestHotelAction(
   } catch (error) {
     console.error(error);
     return { error: 'Failed to find a hotel. Please try again later.' };
+  }
+}
+
+export async function imageToTextAction(
+  input: ImageToTextInput
+): Promise<{ result?: ImageToTextOutput; error?: string }> {
+  if (!input.imageDataUri) {
+    return { error: 'No image data provided.' };
+  }
+  try {
+    const result = await imageToTextFlow(input);
+    return { result };
+  } catch (error) {
+    console.error(error);
+    return { error: 'Failed to extract text from image.' };
   }
 }

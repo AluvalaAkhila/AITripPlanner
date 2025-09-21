@@ -12,7 +12,7 @@ import type { FormSchema, ItineraryData } from '@/app/types';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { HotelSearchForm } from '@/components/hotel-search-form';
 import { RecommendedHotels } from '@/components/recommended-hotels';
-import { Bus, Hotel, Plane, TrainTrack, Waypoints, Bike, Image as ImageIcon, ShieldAlert } from 'lucide-react';
+import { Bus, Hotel, Plane, TrainTrack, Waypoints, Bike, Image as ImageIcon, ShieldAlert, ScanText } from 'lucide-react';
 import { PopularDestinations } from '@/components/popular-destinations';
 import { FlightSearchForm } from '@/components/flight-search-form';
 import { TrainSearchForm } from '@/components/train-search-form';
@@ -24,6 +24,8 @@ import { SosCard } from '@/components/sos-card';
 import { BookingForm } from '@/components/booking-form';
 import { getDictionary, type Dictionary } from '@/get-dictionary';
 import { useLangStore } from '@/store/language';
+import { ImageToText } from '@/components/image-to-text';
+import { Separator } from '@/components/ui/separator';
 
 
 export default function Home() {
@@ -62,6 +64,8 @@ export default function Home() {
           accommodations: result.itinerary.accommodations,
           budgetBreakdown: result.itinerary.budgetBreakdown,
           formData: result.formData,
+          weather: result.itinerary.weather,
+          destinationLocation: result.itinerary.destinationLocation,
         });
       }
     } catch (e) {
@@ -92,6 +96,8 @@ export default function Home() {
           accommodations: result.itinerary.accommodations,
           budgetBreakdown: result.itinerary.budgetBreakdown,
           formData: result.formData,
+          weather: result.itinerary.weather,
+          destinationLocation: result.itinerary.destinationLocation,
         });
       }
     } catch (e) {
@@ -214,6 +220,8 @@ export default function Home() {
               </TabsContent>
                <TabsContent value="discovery" className="space-y-8">
                 <DiscoverByImage />
+                <Separator className="my-8" />
+                <ImageToText />
               </TabsContent>
               <TabsContent value="emergency" className="space-y-8">
                 <SosCard />
