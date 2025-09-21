@@ -1,4 +1,3 @@
-
 // src/ai/flows/generate-personalized-itinerary.ts
 'use server';
 
@@ -10,80 +9,13 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'zod';
-import type { GeneratePersonalizedItineraryInput, GeneratePersonalizedItineraryOutput } from '@/app/types';
+import {
+  GeneratePersonalizedItineraryInputSchema,
+  GeneratePersonalizedItineraryOutputSchema,
+  type GeneratePersonalizedItineraryInput,
+  type GeneratePersonalizedItineraryOutput,
+} from '@/app/types';
 import { getWeatherForecast } from '@/ai/tools/weather';
-
-
-const GeneratePersonalizedItineraryInputSchema = z.object({
-  startingPoint: z.string().describe('The starting location for the trip.'),
-  destination: z.string().describe('The primary destination, used for weather lookup and map centering.'),
-  destinations: z.array(z.string()).describe('An array of all the destinations the user wants to visit in their trip. This is the main list of places to include in the itinerary.'),
-  travelDates: z
-    .string()
-    .describe('The travel dates (e.g., MM/DD/YYYY-MM/DD/YYYY).'),
-  budget: z.number().describe('The budget for the trip.'),
-  currency: z.string().describe('The currency for the budget (e.g., USD, EUR).'),
-  interests: z
-    .string()
-    .optional()
-    .describe(
-      'A comma-separated list of general interests (e.g., history, art, nature, food).'
-    ),
-    spots: z.string().optional().describe('A comma-separated list of specific spots or landmarks the user wants to visit.'),
-    feedback: z.string().optional().describe('User feedback on a previously generated itinerary to guide regeneration.'),
-    language: z.string().optional().describe('The language to generate the itinerary in (e.g., "en", "es", "fr").'),
-});
-
-const LocationSchema = z.object({
-  latitude: z.number().describe('The latitude of the location.'),
-  longitude: z.number().describe('The longitude of the location.'),
-});
-
-const AccommodationSchema = z.object({
-  name: z.string().describe('The name of the hotel or resort.'),
-  address: z.string().describe('The full street address of the accommodation.'),
-  area: z.string().describe('The area or neighborhood where the accommodation is located.'),
-  distance: z.string().describe('The distance from the city center (e.g., "2 km").'),
-  rating: z.number().describe('The hotel rating on a scale of 1 to 5.'),
-  review: z.string().describe('A brief, one-sentence summary of guest reviews.'),
-  imageUrl: z.string().url().describe('A placeholder image URL for the hotel from a service like picsum.photos.'),
-  imageHint: z.string().describe('One or two keywords for a relevant image search, like "luxury hotel lobby" or "beach resort pool".'),
-  location: LocationSchema.describe('The geographical coordinates of the hotel.'),
-});
-
-const ActivitySchema = z.object({
-  description: z.string().describe("A single activity for the day, e.g., 'Visit the Louvre Museum' or 'Eiffel Tower visit'."),
-  location: LocationSchema.optional().describe("The coordinates of the activity's location, if applicable."),
-});
-
-const ItineraryDaySchema = z.object({
-  day: z.number().describe("The day number of the itinerary (e.g., 1)."),
-  title: z.string().describe("A creative and descriptive title for the day's activities."),
-  activities: z.array(ActivitySchema).describe("A list of activities planned for the day."),
-});
-
-
-const BudgetBreakdownSchema = z.object({
-    total: z.number().describe('The estimated total cost of the trip.'),
-    transport: z.number().describe('Estimated cost for transportation (flights, trains, etc.).'),
-    accommodation: z.number().describe('Estimated cost for accommodation.'),
-    activities: z.number().describe('Estimated cost for activities and sightseeing.'),
-    food: z.number().describe('Estimated cost for food and dining.'),
-});
-
-const WeatherInfoSchema = z.object({
-  averageTempC: z.number().describe('The average temperature in Celsius.'),
-  averageTempF: z.number().describe('The average temperature in Fahrenheit.'),
-  condition: z.string().describe('A brief description of the expected weather condition (e.g., "Sunny", "Partly Cloudy").'),
-});
-
-const GeneratePersonalizedItineraryOutputSchema = z.object({
-  itinerary: z.array(ItineraryDaySchema).describe('A detailed, day-by-day personalized itinerary.'),
-  accommodations: z.array(AccommodationSchema).describe('A list of accommodation suggestions.'),
-  budgetBreakdown: BudgetBreakdownSchema.describe('An estimated breakdown of the trip costs.'),
-  weather: WeatherInfoSchema.optional().describe('The weather forecast for the travel dates and destination.'),
-  destinationLocation: LocationSchema.describe('The coordinates of the main destination.'),
-});
 
 
 export async function generatePersonalizedItinerary(
@@ -103,6 +35,8 @@ Your primary goal is to be helpful, so you should make a best effort to understa
 First, determine the weather for the user's primary destination ({{{destination}}}) during their travel dates using the getWeatherForecast tool. You MUST use this tool.
 
 Then, generate the itinerary and other details. The itinerary MUST incorporate all the cities listed in the 'destinations' array.
+
+You MUST populate the 'destinationLocation' field in the output with the latitude and longitude of the primary 'destination'.
 
 {{#if language}}
 You MUST generate all text content (titles, descriptions, reviews) in the user's specified language: {{{language}}}.

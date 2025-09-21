@@ -9,4 +9,7 @@ import '@/ai/flows/airport-autocomplete.ts';
 import '@/ai/flows/discover-location-by-image.ts';
 import '@/ai/flows/get-famous-spots.ts';
 import '@/ai/flows/get-emergency-contacts.ts';
+import '@/ai/flows/find-best-flight.ts';
+import '@/ai/flows/find-best-hotel.ts';
 import '@/ai/tools/weather.ts';
+

@@ -26,6 +26,12 @@ import {
     getEmergencyContacts as getEmergencyContactsFlow,
 } from '@/ai/flows/get-emergency-contacts';
 import {
+  findBestFlight as findBestFlightFlow,
+} from '@/ai/flows/find-best-flight';
+import {
+  findBestHotel as findBestHotelFlow,
+} from '@/ai/flows/find-best-hotel';
+import {
   formSchema,
   type FormSchema,
   type GeneratePersonalizedItineraryInput,
@@ -33,6 +39,10 @@ import {
   type GetFamousSpotsInput,
   type GetEmergencyContactsInput,
   type GetEmergencyContactsOutput,
+  type FindBestFlightInput,
+  type FindBestFlightOutput,
+  type FindBestHotelInput,
+  type FindBestHotelOutput,
 } from '@/app/types';
 import { format } from 'date-fns';
 import type { Locale } from '@/get-dictionary';
@@ -46,7 +56,7 @@ export async function generateItineraryAction(
 
   if (!validatedFields.success) {
     const firstError = validatedFields.error.errors[0];
-    return { error: `${firstError.path.join('.')}: ${firstError.message}` };
+    return { error: `${firstError.path.join('.')} : ${firstError.message}` };
   }
 
   const { startingPoint, destinations, travelDates, budget, currency, interests, spots, feedback, travelers } = validatedFields.data;
@@ -184,5 +194,29 @@ export async function getEmergencyContacts(
   } catch (error) {
     console.error(error);
     return { error: 'Failed to get emergency contacts.' };
+  }
+}
+
+export async function findBestFlightAction(
+  input: FindBestFlightInput
+): Promise<{ flight?: FindBestFlightOutput; error?: string }> {
+  try {
+    const result = await findBestFlightFlow(input);
+    return { flight: result };
+  } catch (error) {
+    console.error(error);
+    return { error: 'Failed to find a flight. Please try again later.' };
+  }
+}
+
+export async function findBestHotelAction(
+  input: FindBestHotelInput
+): Promise<{ hotel?: FindBestHotelOutput; error?: string }> {
+  try {
+    const result = await findBestHotelFlow(input);
+    return { hotel: result };
+  } catch (error) {
+    console.error(error);
+    return { error: 'Failed to find a hotel. Please try again later.' };
   }
 }

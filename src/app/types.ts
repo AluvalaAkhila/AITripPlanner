@@ -1,4 +1,3 @@
-
 import { z } from 'zod';
 
 export const formSchema = z.object({
@@ -77,11 +76,11 @@ export type ItineraryData = {
   accommodations: Accommodation[];
   budgetBreakdown: BudgetBreakdown;
   weather?: WeatherInfo;
-  destinationLocation: Location;
+  destinationLocation?: Location;
   formData: FormSchema;
 };
 
-const GeneratePersonalizedItineraryInputSchema = z.object({
+export const GeneratePersonalizedItineraryInputSchema = z.object({
   startingPoint: z.string().describe('The starting location for the trip.'),
   destination: z.string().describe('The main, primary travel destination for weather and overview purposes.'),
   destinations: z.array(z.string()).describe('An array of all the destinations the user wants to visit in their trip.'),
@@ -103,12 +102,12 @@ export type GeneratePersonalizedItineraryInput = z.infer<
   typeof GeneratePersonalizedItineraryInputSchema
 >;
 
-const GeneratePersonalizedItineraryOutputSchema = z.object({
+export const GeneratePersonalizedItineraryOutputSchema = z.object({
   itinerary: z.array(ItineraryDaySchema).describe('A detailed, day-by-day personalized itinerary.'),
   accommodations: z.array(AccommodationSchema).describe('A list of accommodation suggestions.'),
   budgetBreakdown: BudgetBreakdownSchema.describe('An estimated breakdown of the trip costs.'),
   weather: WeatherInfoSchema.optional().describe('The weather forecast for the travel dates and destination.'),
-  destinationLocation: LocationSchema.describe('The coordinates of the main destination.'),
+  destinationLocation: LocationSchema.optional().describe('The coordinates of the main destination.'),
 });
 
 export type GeneratePersonalizedItineraryOutput = z.infer<
@@ -161,3 +160,39 @@ export const GetEmergencyContactsOutputSchema = z.object({
 export type GetEmergencyContactsOutput = z.infer<
   typeof GetEmergencyContactsOutputSchema
 >;
+
+export const FindBestFlightInputSchema = z.object({
+  origin: z.string().describe('The origin city or airport.'),
+  destination: z.string().describe('The destination city or airport.'),
+  date: z.string().describe('The date of travel in MM/DD/YYYY format.'),
+});
+export type FindBestFlightInput = z.infer<typeof FindBestFlightInputSchema>;
+
+export const FindBestFlightOutputSchema = z.object({
+  flightNumber: z.string().describe('The flight number (e.g., "UA287").'),
+  airline: z.string().describe('The name of the airline.'),
+  departureTime: z.string().describe('The departure time (e.g., "08:30 AM").'),
+  arrivalTime: z.string().describe('The arrival time (e.g., "11:45 AM").'),
+  price: z.number().describe('The price of the flight in the specified currency.'),
+  bookingUrl: z.string().url().describe('A dummy booking URL.'),
+});
+export type FindBestFlightOutput = z.infer<typeof FindBestFlightOutputSchema>;
+
+
+export const FindBestHotelInputSchema = z.object({
+  destination: z.string().describe('The destination city.'),
+  checkInDate: z.string().describe('The check-in date in MM/DD/YYYY format.'),
+  checkOutDate: z.string().describe('The check-out date in MM/DD/YYYY format.'),
+  budget: z.number().describe('The approximate budget for the hotel per night.'),
+  currency: z.string().describe('The currency for the budget.'),
+});
+export type FindBestHotelInput = z.infer<typeof FindBestHotelInputSchema>;
+
+export const FindBestHotelOutputSchema = z.object({
+    name: z.string().describe('The name of the hotel.'),
+    rating: z.number().describe('The hotel rating on a scale of 1 to 5.'),
+    pricePerNight: z.number().describe('The price per night.'),
+    amenities: z.array(z.string()).describe('A list of 2-3 key amenities (e.g., "Free Wi-Fi", "Pool").'),
+    bookingUrl: z.string().url().describe('A dummy booking URL.'),
+});
+export type FindBestHotelOutput = z.infer<typeof FindBestHotelOutputSchema>;
