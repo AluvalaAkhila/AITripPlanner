@@ -9,18 +9,17 @@ import { UploadCloud, Loader2, Wand2, ScanText, FileText, Languages } from 'luci
 import { imageToTextAction } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
-import { useLangStore } from '@/store/language';
+import { useLangStore, languages } from '@/store/language';
 import type { ImageToTextOutput } from '@/app/types';
-import { Switch } from './ui/switch';
-import { Label } from './ui/label';
 import { VoiceAssistant } from './voice-assistant';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 
 export function ImageToText() {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<ImageToTextOutput | null>(null);
-  const [shouldTranslate, setShouldTranslate] = useState(false);
+  const [targetLanguage, setTargetLanguage] = useState<string>('none');
   const { toast } = useToast();
   const { lang } = useLangStore();
 
@@ -63,7 +62,7 @@ export function ImageToText() {
             const base64Image = reader.result as string;
             const response = await imageToTextAction({ 
                 imageDataUri: base64Image,
-                targetLanguage: shouldTranslate ? lang : undefined,
+                targetLanguage: targetLanguage !== 'none' ? targetLanguage : undefined,
             });
 
             if (response.error) {
@@ -123,8 +122,17 @@ export function ImageToText() {
                 </div>
                 <div className="flex justify-center items-center gap-4">
                      <div className="flex items-center space-x-2">
-                        <Switch id="translate-switch" checked={shouldTranslate} onCheckedChange={setShouldTranslate} />
-                        <Label htmlFor="translate-switch">Translate to {lang.toUpperCase()}</Label>
+                        <Select value={targetLanguage} onValueChange={setTargetLanguage}>
+                            <SelectTrigger className="w-[180px]">
+                                <SelectValue placeholder="Select Language" />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="none">No Translation</SelectItem>
+                                {languages.map(l => (
+                                    <SelectItem key={l.value} value={l.value}>{l.label}</SelectItem>
+                                ))}
+                            </SelectContent>
+                        </Select>
                     </div>
                     <Button onClick={handleProcessImage} disabled={isLoading}>
                     {isLoading ? (
@@ -167,7 +175,7 @@ export function ImageToText() {
                     <Card className="bg-muted/50">
                         <CardHeader>
                             <div className="flex items-center justify-between">
-                                <CardTitle className='flex items-center gap-2'><Languages /> Translated Text ({lang.toUpperCase()})</CardTitle>
+                                <CardTitle className='flex items-center gap-2'><Languages /> Translated Text ({targetLanguage.toUpperCase()})</CardTitle>
                                 <VoiceAssistant textToRead={result.translatedText} />
                             </div>
                         </CardHeader>

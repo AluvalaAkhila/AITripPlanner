@@ -204,7 +204,7 @@ export const ImageToTextInputSchema = z.object({
     .describe(
       "A photo containing text, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
     ),
-  targetLanguage: z.string().optional().describe('An optional language to translate the extracted text into (e.g., "en", "es").'),
+  targetLanguage: z.string().optional().describe('An optional language code (e.g., "en", "es") to translate the extracted text into. If not provided, no translation is performed.'),
 });
 export type ImageToTextInput = z.infer<typeof ImageToTextInputSchema>;
 
