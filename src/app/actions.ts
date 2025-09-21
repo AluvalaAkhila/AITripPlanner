@@ -34,6 +34,7 @@ import {
 import { imageToText as imageToTextFlow } from '@/ai/flows/image-to-text';
 import { generateVideoFromImage as generateVideoFromImageFlow } from '@/ai/flows/generate-video-from-image';
 import { textToSpeech as textToSpeechFlow } from '@/ai/flows/text-to-speech';
+import { textToImage as textToImageFlow } from '@/ai/flows/text-to-image';
 import {
   formSchema,
   type FormSchema,
@@ -52,6 +53,8 @@ import {
   type GenerateVideoFromImageOutput,
   type TextToSpeechInput,
   type TextToSpeechOutput,
+  type TextToImageInput,
+  type TextToImageOutput,
 } from '@/app/types';
 import { format } from 'date-fns';
 import type { Locale } from '@/get-dictionary';
@@ -272,5 +275,20 @@ export async function textToSpeechAction(
   } catch (error) {
     console.error(error);
     return { error: 'Failed to generate audio.' };
+  }
+}
+
+export async function textToImageAction(
+  input: TextToImageInput
+): Promise<{ result?: TextToImageOutput; error?: string }> {
+  if (!input.prompt) {
+    return { error: 'No prompt provided.' };
+  }
+  try {
+    const result = await textToImageFlow(input);
+    return { result };
+  } catch (error) {
+    console.error(error);
+    return { error: 'Failed to generate image.' };
   }
 }

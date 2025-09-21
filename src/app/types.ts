@@ -240,3 +240,13 @@ export const TextToSpeechOutputSchema = z.object({
   audioUrl: z.string().url().describe('A data URI of the generated WAV audio.'),
 });
 export type TextToSpeechOutput = z.infer<typeof TextToSpeechOutputSchema>;
+
+export const TextToImageInputSchema = z.object({
+  prompt: z.string().describe('A text description of the image to generate.'),
+});
+export type TextToImageInput = z.infer<typeof TextToImageInputSchema>;
+
+export const TextToImageOutputSchema = z.object({
+  imageUrl: z.string().url().describe('A data URI of the generated image.'),
+});
+export type TextToImageOutput = z.infer<typeof TextToImageOutputSchema>;

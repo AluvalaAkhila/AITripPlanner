@@ -12,7 +12,7 @@ import type { FormSchema, ItineraryData } from '@/app/types';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { HotelSearchForm } from '@/components/hotel-search-form';
 import { RecommendedHotels } from '@/components/recommended-hotels';
-import { Bus, Hotel, Plane, TrainTrack, Waypoints, Bike, Image as ImageIcon, ShieldAlert, ScanText, Film } from 'lucide-react';
+import { Bus, Hotel, Plane, TrainTrack, Waypoints, Bike, Image as ImageIcon, ShieldAlert, ScanText, Film, Mic } from 'lucide-react';
 import { PopularDestinations } from '@/components/popular-destinations';
 import { FlightSearchForm } from '@/components/flight-search-form';
 import { TrainSearchForm } from '@/components/train-search-form';
@@ -27,6 +27,7 @@ import { useLangStore } from '@/store/language';
 import { ImageToText } from '@/components/image-to-text';
 import { Separator } from '@/components/ui/separator';
 import { VideoGenerator } from '@/components/video-generator';
+import { VoiceToImage } from '@/components/voice-to-image';
 
 
 export default function Home() {
@@ -227,6 +228,8 @@ export default function Home() {
                 <DiscoverByImage />
                 <Separator className="my-8" />
                 <ImageToText />
+                <Separator className="my-8" />
+                <VoiceToImage />
               </TabsContent>
               <TabsContent value="video" className="space-y-8">
                 <VideoGenerator />
