@@ -324,7 +324,10 @@ export function ItineraryDisplay({
             {itinerary.destinationLocation && (
               <Card>
                   <CardHeader>
-                      <CardTitle>Map</CardTitle>
+                      <CardTitle className="flex items-center gap-2">
+                        <MapIcon />
+                        Map
+                      </CardTitle>
                   </CardHeader>
                   <CardContent className="h-96">
                       <EmbeddedMap center={itinerary.destinationLocation} locations={mapLocations} />

@@ -121,7 +121,7 @@ User's trip details:
 
 Your tasks:
 1.  **Get Destination Coordinates & Weather**:
-    - Determine the central latitude and longitude for the main destination.
+    - Determine the central latitude and longitude for the main destination. You MUST provide this in the 'destinationLocation' output field.
     - Call the getWeatherForecast tool with the destination and travel dates to get the weather forecast.
 
 2.  **Create a detailed day-by-day itinerary.**
