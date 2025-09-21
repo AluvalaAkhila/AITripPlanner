@@ -11,9 +11,10 @@ import {
   CardTitle,
 } from '@/components/ui/card';
 import { Loader2, Mic, MicOff, Wand2 } from 'lucide-react';
-import { textToImageAction } from '@/app/actions';
+import { textToImageAction, discoverLocationAction } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
+import { VoiceAssistant } from './voice-assistant';
 
 // Polyfill for SpeechRecognition
 const SpeechRecognition =
@@ -26,6 +27,7 @@ export function VoiceToImage() {
   const [transcript, setTranscript] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [description, setDescription] = useState<string | null>(null);
   const [isSupported, setIsSupported] = useState(false);
 
   const recognitionRef = useRef<SpeechRecognition | null>(null);
@@ -80,6 +82,7 @@ export function VoiceToImage() {
     } else {
       setTranscript('');
       setImageUrl(null);
+      setDescription(null);
       recognitionRef.current.start();
       setIsRecording(true);
     }
@@ -97,23 +100,41 @@ export function VoiceToImage() {
 
     setIsLoading(true);
     setImageUrl(null);
+    setDescription(null);
 
     try {
-      const response = await textToImageAction({ prompt: transcript });
-      if (response.error || !response.result?.imageUrl) {
+      // Step 1: Generate image from text
+      const imageResponse = await textToImageAction({ prompt: transcript });
+      if (imageResponse.error || !imageResponse.result?.imageUrl) {
         toast({
           variant: 'destructive',
           title: 'Image Generation Failed',
-          description: response.error || 'Could not generate image.',
+          description: imageResponse.error || 'Could not generate image.',
         });
-      } else {
-        setImageUrl(response.result.imageUrl);
+        setIsLoading(false);
+        return;
       }
+      
+      const newImageUrl = imageResponse.result.imageUrl;
+      setImageUrl(newImageUrl);
+
+      // Step 2: Identify the location from the generated image
+      const descriptionResponse = await discoverLocationAction(newImageUrl);
+       if (descriptionResponse.error || !descriptionResponse.description) {
+         toast({
+            variant: 'destructive',
+            title: 'Image Analysis Failed',
+            description: descriptionResponse.error || 'Could not identify the generated image.',
+        });
+       } else {
+         setDescription(descriptionResponse.description);
+       }
+
     } catch (e) {
       toast({
         variant: 'destructive',
         title: 'Error',
-        description: 'An unexpected error occurred.',
+        description: 'An unexpected error occurred during the process.',
       });
     } finally {
       setIsLoading(false);
@@ -144,7 +165,7 @@ export function VoiceToImage() {
             <Mic /> Voice-to-Vision
           </CardTitle>
           <CardDescription>
-            Use your voice to describe a scene, then let our AI visualize it for you.
+            Use your voice to describe a scene, then let our AI visualize it and tell you about it.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -182,7 +203,7 @@ export function VoiceToImage() {
                     ) : (
                         <>
                         <Wand2 className="mr-2 h-4 w-4" />
-                        Generate Image
+                        Generate & Describe
                         </>
                     )}
                  </Button>
@@ -207,6 +228,27 @@ export function VoiceToImage() {
                     <Image src={imageUrl} alt={transcript} layout="fill" objectFit="contain" />
                 </div>
               </CardContent>
+            </Card>
+          )}
+
+           {isLoading && imageUrl && !description && (
+            <div className="text-center text-muted-foreground p-8">
+              <p className="mb-4">Analyzing the new image...</p>
+              <Loader2 className="h-8 w-8 animate-spin mx-auto" />
+            </div>
+          )}
+
+          {description && (
+            <Card className="bg-muted/50">
+                <CardHeader>
+                    <div className="flex items-center justify-between">
+                        <CardTitle>About the Image</CardTitle>
+                        <VoiceAssistant textToRead={description} />
+                    </div>
+                </CardHeader>
+                <CardContent>
+                    <p>{description}</p>
+                </CardContent>
             </Card>
           )}
         </CardContent>
