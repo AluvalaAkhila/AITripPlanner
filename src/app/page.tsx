@@ -165,6 +165,10 @@ export default function Home() {
                   <Waypoints className="mr-2 h-5 w-5" />
                   {dictionary.tabs.planner}
                 </TabsTrigger>
+                <TabsTrigger value="discovery">
+                  <ImageIcon className="mr-2 h-5 w-5" />
+                  {dictionary.tabs.discovery}
+                </TabsTrigger>
                 <TabsTrigger value="stays">
                   <Hotel className="mr-2 h-5 w-5" />
                   {dictionary.tabs.stays}
@@ -185,10 +189,6 @@ export default function Home() {
                   <Bike className="mr-2 h-5 w-5" />
                   {dictionary.tabs.bikes}
                 </TabsTrigger>
-                <TabsTrigger value="discovery">
-                  <ImageIcon className="mr-2 h-5 w-5" />
-                  {dictionary.tabs.discovery}
-                </TabsTrigger>
                 <TabsTrigger value="video">
                   <Film className="mr-2 h-5 w-5" />
                   {dictionary.tabs.video}
@@ -207,6 +207,13 @@ export default function Home() {
                 />
                 <PopularDestinations onSelectDestination={handleSelectDestination} />
               </TabsContent>
+               <TabsContent value="discovery" className="space-y-8">
+                <DiscoverByImage />
+                <Separator className="my-8" />
+                <ImageToText />
+                <Separator className="my-8" />
+                <VoiceToImage />
+              </TabsContent>
               <TabsContent value="stays" className="space-y-8">
                 <HotelSearchForm />
                 <RecommendedHotels onSelectHotel={handleSelectDestination}/>
@@ -223,13 +230,6 @@ export default function Home() {
               </TabsContent>
               <TabsContent value="bikes" className="space-y-8">
                 <BikeSearchForm />
-              </TabsContent>
-               <TabsContent value="discovery" className="space-y-8">
-                <DiscoverByImage />
-                <Separator className="my-8" />
-                <ImageToText />
-                <Separator className="my-8" />
-                <VoiceToImage />
               </TabsContent>
               <TabsContent value="video" className="space-y-8">
                 <VideoGenerator />
