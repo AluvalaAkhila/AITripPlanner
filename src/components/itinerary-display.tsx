@@ -29,6 +29,8 @@ import {
   Wand2,
   Map as MapIcon,
   Route,
+  ImageIcon,
+  Info,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
@@ -38,6 +40,7 @@ import { useState } from 'react';
 import { BudgetBreakdownDisplay } from './budget-breakdown-display';
 import { EmbeddedMap } from './embedded-map';
 import { DirectionsMap } from './directions-map';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from './ui/tabs';
 
 type ItineraryDisplayProps = {
   itinerary: ItineraryData;
@@ -284,32 +287,48 @@ export function ItineraryDisplay({
                 </CardHeader>
                 <CardContent>
                   {itinerary.accommodations.map((hotel, index) => (
-                    <Card key={index} className="overflow-hidden mb-6">
-                      <Image
-                        src={hotel.imageUrl}
-                        alt={`Photo of ${hotel.name}`}
-                        width={400}
-                        height={300}
-                        className="w-full h-40 object-cover"
-                        data-ai-hint={hotel.imageHint}
-                      />
-                      <div className="p-4">
-                        <div className="flex justify-between items-start">
-                          <h3 className="font-bold text-lg">{hotel.name}</h3>
-                          <div className="flex items-center gap-1 bg-primary text-primary-foreground px-2 py-1 rounded-md text-sm">
-                            <Star className="w-4 h-4 fill-current" />
-                            <span>{hotel.rating.toFixed(1)}</span>
-                          </div>
-                        </div>
-                        <p className="text-sm text-muted-foreground mt-1 flex items-center gap-2">
-                          <MapPin className="h-4 w-4" /> {hotel.area} (
-                          {hotel.distance})
-                        </p>
-                        <div className="mt-2 text-sm text-muted-foreground flex items-start gap-2">
-                          <MessageSquare className="h-4 w-4 mt-0.5 flex-shrink-0" />
-                          <p>{hotel.review}</p>
-                        </div>
-                      </div>
+                     <Card key={index} className="overflow-hidden mb-6">
+                        <Tabs defaultValue="details" className="w-full">
+                            <TabsList className="grid w-full grid-cols-2 rounded-t-lg rounded-b-none">
+                                <TabsTrigger value="details"><Info className="mr-2 h-4 w-4" />Details</TabsTrigger>
+                                <TabsTrigger value="map"><MapIcon className="mr-2 h-4 w-4" />Map</TabsTrigger>
+                            </TabsList>
+                            <TabsContent value="details" className="mt-0">
+                                <Image
+                                    src={hotel.imageUrl}
+                                    alt={`Photo of ${hotel.name}`}
+                                    width={400}
+                                    height={200}
+                                    className="w-full h-40 object-cover"
+                                    data-ai-hint={hotel.imageHint}
+                                />
+                                <div className="p-4">
+                                    <div className="flex justify-between items-start">
+                                    <h3 className="font-bold text-lg">{hotel.name}</h3>
+                                    <div className="flex items-center gap-1 bg-primary text-primary-foreground px-2 py-1 rounded-md text-sm">
+                                        <Star className="w-4 h-4 fill-current" />
+                                        <span>{hotel.rating.toFixed(1)}</span>
+                                    </div>
+                                    </div>
+                                     <p className="text-sm text-muted-foreground mt-1 flex items-start gap-2">
+                                        <MapPin className="h-4 w-4 mt-0.5 flex-shrink-0" /> 
+                                        <span>
+                                            {hotel.address}<br />
+                                            <span className="text-xs">({hotel.area}, {hotel.distance})</span>
+                                        </span>
+                                    </p>
+                                    <div className="mt-2 text-sm text-muted-foreground flex items-start gap-2">
+                                    <MessageSquare className="h-4 w-4 mt-0.5 flex-shrink-0" />
+                                    <p>{hotel.review}</p>
+                                    </div>
+                                </div>
+                            </TabsContent>
+                             <TabsContent value="map" className="mt-0">
+                                <div className="w-full h-80">
+                                    <EmbeddedMap center={hotel.location} locations={[{...hotel.location, type: 'accommodation'}]} zoom={15} />
+                                </div>
+                            </TabsContent>
+                        </Tabs>
                     </Card>
                   ))}
                 </CardContent>

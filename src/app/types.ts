@@ -30,6 +30,7 @@ export type Location = z.infer<typeof LocationSchema>;
 
 const AccommodationSchema = z.object({
   name: z.string(),
+  address: z.string(),
   area: z.string(),
   distance: z.string(),
   rating: z.number(),

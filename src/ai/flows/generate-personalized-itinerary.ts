@@ -41,6 +41,7 @@ const LocationSchema = z.object({
 
 const AccommodationSchema = z.object({
   name: z.string().describe('The name of the hotel or resort.'),
+  address: z.string().describe('The full street address of the accommodation.'),
   area: z.string().describe('The area or neighborhood where the accommodation is located.'),
   distance: z.string().describe('The distance from the city center (e.g., "2 km").'),
   rating: z.number().describe('The hotel rating on a scale of 1 to 5.'),
@@ -133,7 +134,7 @@ Your tasks:
     - If the user has specified spots to visit, you MUST prioritize including them in the itinerary. Build the rest of the activities around these selected spots and find their coordinates.
 
 3.  **Suggest 3-5 accommodation options** that fit the user's budget, primarily for the main destination but you can include options for other cities if it makes sense. For each, you MUST provide:
-    - Name, Area, Distance from city center, Rating (1-5), a one-sentence review summary.
+    - Name, Full street address, Area, Distance from city center, Rating (1-5), a one-sentence review summary.
     - A placeholder image URL from https://picsum.photos/seed/<seed>/400/300 (use a different random seed for each).
     - A 1-2 word image hint.
     - The latitude and longitude coordinates for each hotel.
