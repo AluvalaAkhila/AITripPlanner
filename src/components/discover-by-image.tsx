@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useCallback } from 'react';
@@ -8,6 +9,7 @@ import { UploadCloud, Loader2, Wand2 } from 'lucide-react';
 import { discoverLocationAction } from '@/app/actions';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
+import { VoiceAssistant } from './voice-assistant';
 
 export function DiscoverByImage() {
   const [file, setFile] = useState<File | null>(null);
@@ -137,7 +139,10 @@ export function DiscoverByImage() {
           {result && (
             <Card className="bg-muted/50">
                 <CardHeader>
-                    <CardTitle>Discovery Result</CardTitle>
+                    <div className="flex items-center justify-between">
+                        <CardTitle>Discovery Result</CardTitle>
+                        <VoiceAssistant textToRead={result} />
+                    </div>
                 </CardHeader>
                 <CardContent>
                     <p>{result}</p>

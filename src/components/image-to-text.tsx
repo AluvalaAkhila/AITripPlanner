@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useCallback } from 'react';
@@ -12,6 +13,7 @@ import { useLangStore } from '@/store/language';
 import type { ImageToTextOutput } from '@/app/types';
 import { Switch } from './ui/switch';
 import { Label } from './ui/label';
+import { VoiceAssistant } from './voice-assistant';
 
 export function ImageToText() {
   const [file, setFile] = useState<File | null>(null);
@@ -152,7 +154,10 @@ export function ImageToText() {
             <div className="grid md:grid-cols-2 gap-4">
                 <Card className="bg-muted/50">
                     <CardHeader>
-                        <CardTitle className='flex items-center gap-2'><FileText /> Extracted Text</CardTitle>
+                        <div className='flex items-center justify-between'>
+                            <CardTitle className='flex items-center gap-2'><FileText /> Extracted Text</CardTitle>
+                            <VoiceAssistant textToRead={result.text} />
+                        </div>
                     </CardHeader>
                     <CardContent>
                         <p className="whitespace-pre-wrap">{result.text}</p>
@@ -161,7 +166,10 @@ export function ImageToText() {
                  {result.translatedText && (
                     <Card className="bg-muted/50">
                         <CardHeader>
-                            <CardTitle className='flex items-center gap-2'><Languages /> Translated Text ({lang.toUpperCase()})</CardTitle>
+                            <div className="flex items-center justify-between">
+                                <CardTitle className='flex items-center gap-2'><Languages /> Translated Text ({lang.toUpperCase()})</CardTitle>
+                                <VoiceAssistant textToRead={result.translatedText} />
+                            </div>
                         </CardHeader>
                         <CardContent>
                             <p className="whitespace-pre-wrap">{result.translatedText}</p>
