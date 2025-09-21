@@ -12,7 +12,7 @@ import type { FormSchema, ItineraryData } from '@/app/types';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { HotelSearchForm } from '@/components/hotel-search-form';
 import { RecommendedHotels } from '@/components/recommended-hotels';
-import { Bus, Hotel, Plane, TrainTrack, Waypoints, Bike, Image as ImageIcon, ShieldAlert, ScanText } from 'lucide-react';
+import { Bus, Hotel, Plane, TrainTrack, Waypoints, Bike, Image as ImageIcon, ShieldAlert, ScanText, Film } from 'lucide-react';
 import { PopularDestinations } from '@/components/popular-destinations';
 import { FlightSearchForm } from '@/components/flight-search-form';
 import { TrainSearchForm } from '@/components/train-search-form';
@@ -26,6 +26,7 @@ import { getDictionary, type Dictionary } from '@/get-dictionary';
 import { useLangStore } from '@/store/language';
 import { ImageToText } from '@/components/image-to-text';
 import { Separator } from '@/components/ui/separator';
+import { VideoGenerator } from '@/components/video-generator';
 
 
 export default function Home() {
@@ -158,7 +159,7 @@ export default function Home() {
             )
           ) : (
             <Tabs value={activeTab} onValueChange={setActiveTab} className="mx-auto max-w-5xl">
-              <TabsList className="mb-8 grid w-full grid-cols-4 sm:grid-cols-4 md:grid-cols-8">
+              <TabsList className="mb-8 grid w-full grid-cols-5 sm:grid-cols-5 md:grid-cols-9">
                 <TabsTrigger value="planner">
                   <Waypoints className="mr-2 h-5 w-5" />
                   {dictionary.tabs.planner}
@@ -186,6 +187,10 @@ export default function Home() {
                 <TabsTrigger value="discovery">
                   <ImageIcon className="mr-2 h-5 w-5" />
                   {dictionary.tabs.discovery}
+                </TabsTrigger>
+                <TabsTrigger value="video">
+                  <Film className="mr-2 h-5 w-5" />
+                  {dictionary.tabs.video}
                 </TabsTrigger>
                  <TabsTrigger value="emergency">
                   <ShieldAlert className="mr-2 h-5 w-5" />
@@ -222,6 +227,9 @@ export default function Home() {
                 <DiscoverByImage />
                 <Separator className="my-8" />
                 <ImageToText />
+              </TabsContent>
+              <TabsContent value="video" className="space-y-8">
+                <VideoGenerator />
               </TabsContent>
               <TabsContent value="emergency" className="space-y-8">
                 <SosCard />

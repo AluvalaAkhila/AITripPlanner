@@ -32,6 +32,7 @@ import {
   findBestHotel as findBestHotelFlow,
 } from '@/ai/flows/find-best-hotel';
 import { imageToText as imageToTextFlow } from '@/ai/flows/image-to-text';
+import { generateVideoFromImage as generateVideoFromImageFlow } from '@/ai/flows/generate-video-from-image';
 import {
   formSchema,
   type FormSchema,
@@ -46,6 +47,8 @@ import {
   type FindBestHotelOutput,
   type ImageToTextInput,
   type ImageToTextOutput,
+  type GenerateVideoFromImageInput,
+  type GenerateVideoFromImageOutput,
 } from '@/app/types';
 import { format } from 'date-fns';
 import type { Locale } from '@/get-dictionary';
@@ -236,5 +239,20 @@ export async function imageToTextAction(
   } catch (error) {
     console.error(error);
     return { error: 'Failed to extract text from image.' };
+  }
+}
+
+export async function generateVideoAction(
+  input: GenerateVideoFromImageInput
+): Promise<{ result?: GenerateVideoFromImageOutput; error?: string }> {
+  if (!input.imageDataUri) {
+    return { error: 'No image data provided.' };
+  }
+  try {
+    const result = await generateVideoFromImageFlow(input);
+    return { result };
+  } catch (error) {
+    console.error(error);
+    return { error: 'Failed to generate video.' };
   }
 }

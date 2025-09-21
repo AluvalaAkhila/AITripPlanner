@@ -213,3 +213,19 @@ export const ImageToTextOutputSchema = z.object({
   translatedText: z.string().optional().describe('The translated text, if a target language was provided.'),
 });
 export type ImageToTextOutput = z.infer<typeof ImageToTextOutputSchema>;
+
+
+export const GenerateVideoFromImageInputSchema = z.object({
+  prompt: z.string().describe('The text prompt to guide video generation.'),
+  imageDataUri: z
+    .string()
+    .describe(
+      "The source image for the video, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+    ),
+});
+export type GenerateVideoFromImageInput = z.infer<typeof GenerateVideoFromImageInputSchema>;
+
+export const GenerateVideoFromImageOutputSchema = z.object({
+  videoUrl: z.string().url().describe('A data URI of the generated MP4 video.'),
+});
+export type GenerateVideoFromImageOutput = z.infer<typeof GenerateVideoFromImageOutputSchema>;
