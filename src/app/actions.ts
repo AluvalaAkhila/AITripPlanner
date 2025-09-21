@@ -72,6 +72,8 @@ export async function generateItineraryAction(
       content: result.itinerary,
       accommodations: result.accommodations,
       budgetBreakdown: result.budgetBreakdown,
+      weather: result.weather,
+      destinationLocation: result.destinationLocation,
       formData: { ...validatedFields.data, travelers }, 
     };
     return {

@@ -11,6 +11,8 @@
 import {ai} from '@/ai/genkit';
 import {z} from 'zod';
 import type { GeneratePersonalizedItineraryInput, GeneratePersonalizedItineraryOutput } from '@/app/types';
+import { getWeatherForecast } from '@/ai/tools/weather';
+
 
 const GeneratePersonalizedItineraryInputSchema = z.object({
   startingPoint: z.string().describe('The starting location for the trip.'),
@@ -31,6 +33,11 @@ const GeneratePersonalizedItineraryInputSchema = z.object({
     language: z.string().optional().describe('The language to generate the itinerary in (e.g., "en", "es", "fr").'),
 });
 
+const LocationSchema = z.object({
+  latitude: z.number().describe('The latitude of the location.'),
+  longitude: z.number().describe('The longitude of the location.'),
+});
+
 const AccommodationSchema = z.object({
   name: z.string().describe('The name of the hotel or resort.'),
   area: z.string().describe('The area or neighborhood where the accommodation is located.'),
@@ -39,13 +46,20 @@ const AccommodationSchema = z.object({
   review: z.string().describe('A brief, one-sentence summary of guest reviews.'),
   imageUrl: z.string().url().describe('A placeholder image URL for the hotel from a service like picsum.photos.'),
   imageHint: z.string().describe('One or two keywords for a relevant image search, like "luxury hotel lobby" or "beach resort pool".'),
+  location: LocationSchema.describe('The geographical coordinates of the hotel.'),
+});
+
+const ActivitySchema = z.object({
+  description: z.string().describe("A single activity for the day, e.g., 'Visit the Louvre Museum' or 'Eiffel Tower visit'."),
+  location: LocationSchema.optional().describe("The coordinates of the activity's location, if applicable."),
 });
 
 const ItineraryDaySchema = z.object({
   day: z.number().describe("The day number of the itinerary (e.g., 1)."),
   title: z.string().describe("A creative and descriptive title for the day's activities."),
-  activities: z.string().describe("A detailed breakdown of the activities planned for the day, written as a single paragraph with newlines for spacing between activities."),
+  activities: z.array(ActivitySchema).describe("A list of activities planned for the day."),
 });
+
 
 const BudgetBreakdownSchema = z.object({
     total: z.number().describe('The estimated total cost of the trip.'),
@@ -55,10 +69,18 @@ const BudgetBreakdownSchema = z.object({
     food: z.number().describe('Estimated cost for food and dining.'),
 });
 
+const WeatherInfoSchema = z.object({
+  averageTempC: z.number().describe('The average temperature in Celsius.'),
+  averageTempF: z.number().describe('The average temperature in Fahrenheit.'),
+  condition: z.string().describe('A brief description of the expected weather condition (e.g., "Sunny", "Partly Cloudy").'),
+});
+
 const GeneratePersonalizedItineraryOutputSchema = z.object({
   itinerary: z.array(ItineraryDaySchema).describe('A detailed, day-by-day personalized itinerary.'),
   accommodations: z.array(AccommodationSchema).describe('A list of accommodation suggestions.'),
   budgetBreakdown: BudgetBreakdownSchema.describe('An estimated breakdown of the trip costs.'),
+  weather: WeatherInfoSchema.optional().describe('The weather forecast for the travel dates and destination.'),
+  destinationLocation: LocationSchema.describe('The coordinates of the main destination.'),
 });
 
 
@@ -70,13 +92,18 @@ export async function generatePersonalizedItinerary(
 
 const prompt = ai.definePrompt({
   name: 'generatePersonalizedItineraryPrompt',
+  tools: [getWeatherForecast],
   input: {schema: GeneratePersonalizedItineraryInputSchema},
   output: {schema: GeneratePersonalizedItineraryOutputSchema},
   prompt: `You are an expert travel planner. Generate a personalized itinerary for a user.
 Your primary goal is to be helpful, so you should make a best effort to understand the user's request, even if the starting point or destination have spelling mistakes. Infer the correct locations. For example, if the user types "Parris, Frnce", you should interpret this as "Paris, France".
 
+First, determine the weather for the user's destination during their travel dates using the getWeatherForecast tool. You MUST use this tool.
+
+Then, generate the itinerary and other details.
+
 {{#if language}}
-You MUST generate the entire response in the user's specified language: {{{language}}}. This includes all itinerary details, accommodation suggestions, and any other text.
+You MUST generate all text content (titles, descriptions, reviews) in the user's specified language: {{{language}}}.
 {{/if}}
 
 {{#if feedback}}
@@ -93,20 +120,27 @@ User's trip details:
 {{#if spots}}- Specific spots to visit: {{{spots}}}{{/if}}
 
 Your tasks:
-1.  **Create a detailed day-by-day itinerary.**
+1.  **Get Destination Coordinates & Weather**:
+    - Determine the central latitude and longitude for the main destination.
+    - Call the getWeatherForecast tool with the destination and travel dates to get the weather forecast.
+
+2.  **Create a detailed day-by-day itinerary.**
     - The first day must include travel from the starting point to the destination. Recommend the most sensible mode of transport (flight, train, etc.) based on distance and budget.
-    - If the user has specified spots to visit, you MUST prioritize including them in the itinerary. Build the rest of the activities around these selected spots.
-    - The activities for each day should be a single string with newlines for spacing.
+    - Each activity should be an object with a description and optional coordinates. You MUST provide coordinates for landmarks, museums, parks, etc.
+    - If the user has specified spots to visit, you MUST prioritize including them in the itinerary. Build the rest of the activities around these selected spots and find their coordinates.
 
-2.  **Suggest 3-5 accommodation options** that fit the user's budget. For each, provide:
-    - Name, Area, Distance from city center, Rating (1-5), a one-sentence review summary, a placeholder image URL from https://picsum.photos/seed/<seed>/400/300 (use a different random seed for each), and a 1-2 word image hint.
+3.  **Suggest 3-5 accommodation options** that fit the user's budget. For each, you MUST provide:
+    - Name, Area, Distance from city center, Rating (1-5), a one-sentence review summary.
+    - A placeholder image URL from https://picsum.photos/seed/<seed>/400/300 (use a different random seed for each).
+    - A 1-2 word image hint.
+    - The latitude and longitude coordinates for each hotel.
 
-3.  **Provide a budget breakdown.**
+4.  **Provide a budget breakdown.**
     - Estimate the costs for the following categories: Transport, Accommodation, Activities, and Food.
     - The sum of these categories should be the 'total' field.
     - Ensure the 'total' estimated cost aligns with the user's overall budget.
 
-Return a complete response with the itinerary, accommodation suggestions, and the budget breakdown.
+Return a complete response with the itinerary, accommodation suggestions, budget breakdown, weather, and destination coordinates.
 `,
 });
 

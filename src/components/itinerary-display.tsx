@@ -1,9 +1,8 @@
 
 'use client';
 
-import type { ItineraryData, FormSchema } from '@/app/types';
+import type { ItineraryData, FormSchema, Location } from '@/app/types';
 import Image from 'next/image';
-import { PlaceHolderImages } from '@/lib/placeholder-images';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -14,7 +13,6 @@ import {
 } from '@/components/ui/card';
 import {
   Share2,
-  Map,
   Sun,
   Users,
   Wallet,
@@ -29,6 +27,7 @@ import {
   Landmark,
   FileText,
   Wand2,
+  Map as MapIcon,
 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { format } from 'date-fns';
@@ -45,9 +44,54 @@ type ItineraryDisplayProps = {
   isRegenerating: boolean;
 };
 
-export function ItineraryDisplay({ itinerary, onReset, onProceedToBooking, onRegenerate, isRegenerating }: ItineraryDisplayProps) {
+function EmbeddedMap({
+  center,
+  locations,
+}: {
+  center: Location;
+  locations: (Location & { type: 'activity' | 'accommodation' })[];
+}) {
+  const apiKey = process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY;
+
+  if (!apiKey) {
+    return (
+      <div className="flex items-center justify-center h-full bg-muted rounded-lg">
+        <p className="text-muted-foreground">Google Maps API key is missing.</p>
+      </div>
+    );
+  }
+
+  const markers = locations
+    .map((loc) => {
+      const color =
+        loc.type === 'accommodation' ? 'blue' : 'red';
+      return `markers=color:${color}%7C${loc.latitude},${loc.longitude}`;
+    })
+    .join('&');
+
+  const mapSrc = `https://www.google.com/maps/embed/v1/view?key=${apiKey}&center=${center.latitude},${center.longitude}&zoom=12&${markers}`;
+
+  return (
+    <iframe
+      width="100%"
+      height="100%"
+      style={{ border: 0 }}
+      loading="lazy"
+      allowFullScreen
+      src={mapSrc}
+      className="rounded-lg"
+    ></iframe>
+  );
+}
+
+export function ItineraryDisplay({
+  itinerary,
+  onReset,
+  onProceedToBooking,
+  onRegenerate,
+  isRegenerating,
+}: ItineraryDisplayProps) {
   const { toast } = useToast();
-  const mapImage = PlaceHolderImages.find((img) => img.id === 'map');
   const [feedback, setFeedback] = useState('');
 
   const handleShare = () => {
@@ -62,9 +106,15 @@ export function ItineraryDisplay({ itinerary, onReset, onProceedToBooking, onReg
     const updatedFormData = {
       ...itinerary.formData,
       feedback: feedback,
-    }
+    };
     onRegenerate(updatedFormData);
-  }
+  };
+  
+  const mapLocations = [
+    ...itinerary.accommodations.map(h => ({ ...h.location, type: 'accommodation' as const })),
+    ...itinerary.content.flatMap(day => day.activities.filter(a => a.location).map(a => ({ ...a.location!, type: 'activity' as const })))
+  ];
+
 
   return (
     <div className="animate-in fade-in-50 duration-500">
@@ -84,7 +134,7 @@ export function ItineraryDisplay({ itinerary, onReset, onProceedToBooking, onReg
           <Button onClick={handleShare} variant="outline">
             <Share2 className="mr-2" /> Share
           </Button>
-           <Button onClick={onProceedToBooking}>
+          <Button onClick={onProceedToBooking}>
             <FileText className="mr-2" /> Proceed to Booking
           </Button>
         </div>
@@ -92,7 +142,7 @@ export function ItineraryDisplay({ itinerary, onReset, onProceedToBooking, onReg
 
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">
         <div className="lg:col-span-2 space-y-8">
-          <Card className="overflow-hidden">
+          <Card>
             <CardHeader>
               <CardTitle className="text-3xl">
                 Your Personalized Itinerary
@@ -115,60 +165,68 @@ export function ItineraryDisplay({ itinerary, onReset, onProceedToBooking, onReg
                       </div>
                     </div>
                     <div className="pl-12 mt-4 space-y-4">
-                       <div className="prose prose-lg max-w-none text-foreground/80 dark:prose-invert"
-                         style={{
+                      <div
+                        className="prose prose-lg max-w-none text-foreground/80 dark:prose-invert"
+                        style={{
                           // @ts-ignore
                           '--tw-prose-body': 'hsl(var(--foreground))',
                           '--tw-prose-headings': 'hsl(var(--primary))',
                           '--tw-prose-bold': 'hsl(var(--foreground))',
                           '--tw-prose-bullets': 'hsl(var(--primary))',
                         }}
-                       >
-                        {day.activities.split('\n').map((paragraph, pIndex) => (
-                           <p key={pIndex}>{paragraph}</p>
+                      >
+                        {day.activities.map((activity, pIndex) => (
+                          <p key={pIndex}>{activity.description}</p>
                         ))}
-                       </div>
+                      </div>
                     </div>
                   </div>
                 ))}
               </div>
             </CardContent>
           </Card>
-          
+
           <Card>
             <CardHeader>
-                <CardTitle>Suggest Changes</CardTitle>
-                <CardDescription>Not quite right? Give the AI planner some feedback and regenerate your itinerary.</CardDescription>
+              <CardTitle>Suggest Changes</CardTitle>
+              <CardDescription>
+                Not quite right? Give the AI planner some feedback and
+                regenerate your itinerary.
+              </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-                <Textarea
-                    placeholder="e.g., 'More outdoor activities', 'Less museums, more cafes', 'A more relaxed pace on day 3'"
-                    value={feedback}
-                    onChange={(e) => setFeedback(e.target.value)}
-                    rows={4}
-                />
-                <Button onClick={handleRegenerateClick} disabled={isRegenerating}>
-                    <Wand2 className="mr-2 h-4 w-4" />
-                    {isRegenerating ? 'Regenerating...' : 'Regenerate Itinerary'}
-                </Button>
+              <Textarea
+                placeholder="e.g., 'More outdoor activities', 'Less museums, more cafes', 'A more relaxed pace on day 3'"
+                value={feedback}
+                onChange={(e) => setFeedback(e.target.value)}
+                rows={4}
+              />
+              <Button onClick={handleRegenerateClick} disabled={isRegenerating}>
+                <Wand2 className="mr-2 h-4 w-4" />
+                {isRegenerating ? 'Regenerating...' : 'Regenerate Itinerary'}
+              </Button>
             </CardContent>
           </Card>
-          
         </div>
 
         <div className="space-y-8">
-          <Card>
+          <Card className="relative">
+            {itinerary.weather && (
+              <div className="absolute top-4 right-4 flex items-center gap-2 rounded-full bg-background/80 px-3 py-1 text-sm backdrop-blur-sm">
+                <Sun className="h-5 w-5 text-yellow-500" />
+                <span className="font-medium">{itinerary.weather.averageTempF}°F</span>
+                <span className="text-muted-foreground">/ {itinerary.weather.averageTempC}°C</span>
+              </div>
+            )}
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Map /> Trip Overview
+                <MapIcon /> Trip Overview
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
-               <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2">
                 <PlaneTakeoff className="h-5 w-5 text-primary" />
-                <span>
-                  From {itinerary.formData.startingPoint}
-                </span>
+                <span>From {itinerary.formData.startingPoint}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Calendar className="h-5 w-5 text-primary" />
@@ -180,7 +238,8 @@ export function ItineraryDisplay({ itinerary, onReset, onProceedToBooking, onReg
               <div className="flex items-center gap-2">
                 <Wallet className="h-5 w-5 text-primary" />
                 <span>
-                  ${itinerary.formData.budget.toLocaleString()} {itinerary.formData.currency} Budget
+                  ${itinerary.formData.budget.toLocaleString()}{' '}
+                  {itinerary.formData.currency} Budget
                 </span>
               </div>
               <div className="flex items-center gap-2">
@@ -197,98 +256,80 @@ export function ItineraryDisplay({ itinerary, onReset, onProceedToBooking, onReg
                   ))}
                 </div>
               </div>
-               {itinerary.formData.spots && itinerary.formData.spots.length > 0 && (
-                 <div className="flex items-start gap-2">
+              {itinerary.formData.spots &&
+                itinerary.formData.spots.length > 0 && (
+                  <div className="flex items-start gap-2">
                     <Landmark className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
                     <div className="flex flex-wrap gap-2">
-                    {itinerary.formData.spots.map((spot) => (
+                      {itinerary.formData.spots.map((spot) => (
                         <Badge key={spot} variant="outline">
-                        {spot}
+                          {spot}
                         </Badge>
-                    ))}
+                      ))}
                     </div>
-                 </div>
-               )}
+                  </div>
+                )}
             </CardContent>
           </Card>
 
           {itinerary.budgetBreakdown && (
-            <BudgetBreakdownDisplay breakdown={itinerary.budgetBreakdown} currency={itinerary.formData.currency} />
+            <BudgetBreakdownDisplay
+              breakdown={itinerary.budgetBreakdown}
+              currency={itinerary.formData.currency}
+            />
           )}
 
-          {itinerary.accommodations && itinerary.accommodations.length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Hotel /> Accommodation Options
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-6">
-                {itinerary.accommodations.map((hotel, index) => (
-                  <Card key={index} className="overflow-hidden">
-                    <Image
-                      src={hotel.imageUrl}
-                      alt={`Photo of ${hotel.name}`}
-                      width={400}
-                      height={300}
-                      className="w-full h-40 object-cover"
-                      data-ai-hint={hotel.imageHint}
-                    />
-                    <div className="p-4">
-                      <div className='flex justify-between items-start'>
-                        <h3 className="font-bold text-lg">{hotel.name}</h3>
-                        <div className="flex items-center gap-1 bg-primary text-primary-foreground px-2 py-1 rounded-md text-sm">
-                          <Star className="w-4 h-4 fill-current" />
-                          <span>{hotel.rating.toFixed(1)}</span>
+          {itinerary.accommodations &&
+            itinerary.accommodations.length > 0 && (
+              <Card>
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Hotel /> Accommodation Options
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-6">
+                  {itinerary.accommodations.map((hotel, index) => (
+                    <Card key={index} className="overflow-hidden">
+                      <Image
+                        src={hotel.imageUrl}
+                        alt={`Photo of ${hotel.name}`}
+                        width={400}
+                        height={300}
+                        className="w-full h-40 object-cover"
+                        data-ai-hint={hotel.imageHint}
+                      />
+                      <div className="p-4">
+                        <div className="flex justify-between items-start">
+                          <h3 className="font-bold text-lg">{hotel.name}</h3>
+                          <div className="flex items-center gap-1 bg-primary text-primary-foreground px-2 py-1 rounded-md text-sm">
+                            <Star className="w-4 h-4 fill-current" />
+                            <span>{hotel.rating.toFixed(1)}</span>
+                          </div>
+                        </div>
+                        <p className="text-sm text-muted-foreground mt-1 flex items-center gap-2">
+                          <MapPin className="h-4 w-4" /> {hotel.area} (
+                          {hotel.distance})
+                        </p>
+                        <div className="mt-2 text-sm text-muted-foreground flex items-start gap-2">
+                          <MessageSquare className="h-4 w-4 mt-0.5 flex-shrink-0" />
+                          <p>{hotel.review}</p>
                         </div>
                       </div>
-                      <p className="text-sm text-muted-foreground mt-1 flex items-center gap-2"><MapPin className="h-4 w-4" /> {hotel.area} ({hotel.distance})</p>
-                      <div className="mt-2 text-sm text-muted-foreground flex items-start gap-2">
-                        <MessageSquare className="h-4 w-4 mt-0.5 flex-shrink-0" />
-                        <p>{hotel.review}</p>
-                      </div>
+                    </Card>
+                  ))}
+                </CardContent>
+              </Card>
+            )}
 
-                    </div>
-                  </Card>
-                ))}
-              </CardContent>
+            <Card>
+                <CardHeader>
+                    <CardTitle>Map</CardTitle>
+                </CardHeader>
+                <CardContent className="h-96">
+                    <EmbeddedMap center={itinerary.destinationLocation} locations={mapLocations} />
+                </CardContent>
             </Card>
-          )}
 
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Sun /> Weather
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-center gap-4">
-                <Sun className="h-12 w-12 text-yellow-500" />
-                <div>
-                  <p className="text-2xl font-bold">22°C / 72°F</p>
-                  <p className="text-muted-foreground">Sunny skies expected</p>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {mapImage && (
-            <Card className="overflow-hidden">
-              <CardHeader>
-                <CardTitle>Map</CardTitle>
-              </CardHeader>
-              <CardContent>
-                <Image
-                  src={mapImage.imageUrl}
-                  alt={mapImage.description}
-                  data-ai-hint={mapImage.imageHint}
-                  width={600}
-                  height={400}
-                  className="rounded-lg object-cover"
-                />
-              </CardContent>
-            </Card>
-          )}
         </div>
       </div>
     </div>

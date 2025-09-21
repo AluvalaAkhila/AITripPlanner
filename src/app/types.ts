@@ -20,6 +20,12 @@ export const formSchema = z.object({
 
 export type FormSchema = z.infer<typeof formSchema>;
 
+const LocationSchema = z.object({
+  latitude: z.number(),
+  longitude: z.number(),
+});
+export type Location = z.infer<typeof LocationSchema>;
+
 const AccommodationSchema = z.object({
   name: z.string(),
   area: z.string(),
@@ -28,13 +34,20 @@ const AccommodationSchema = z.object({
   review: z.string(),
   imageUrl: z.string().url(),
   imageHint: z.string(),
+  location: LocationSchema,
+});
+
+const ActivitySchema = z.object({
+  description: z.string(),
+  location: LocationSchema.optional(),
 });
 
 const ItineraryDaySchema = z.object({
   day: z.number(),
   title: z.string(),
-  activities: z.string(),
+  activities: z.array(ActivitySchema),
 });
+
 
 const BudgetBreakdownSchema = z.object({
   total: z.number(),
@@ -44,15 +57,24 @@ const BudgetBreakdownSchema = z.object({
   food: z.number(),
 });
 
+const WeatherInfoSchema = z.object({
+  averageTempC: z.number(),
+  averageTempF: z.number(),
+  condition: z.string(),
+});
+
 export type ItineraryDay = z.infer<typeof ItineraryDaySchema>;
 export type Accommodation = z.infer<typeof AccommodationSchema>;
 export type BudgetBreakdown = z.infer<typeof BudgetBreakdownSchema>;
+export type WeatherInfo = z.infer<typeof WeatherInfoSchema>;
 
 
 export type ItineraryData = {
   content: ItineraryDay[];
   accommodations: Accommodation[];
   budgetBreakdown: BudgetBreakdown;
+  weather?: WeatherInfo;
+  destinationLocation: Location;
   formData: FormSchema;
 };
 
@@ -81,6 +103,8 @@ const GeneratePersonalizedItineraryOutputSchema = z.object({
   itinerary: z.array(ItineraryDaySchema).describe('A detailed, day-by-day personalized itinerary.'),
   accommodations: z.array(AccommodationSchema).describe('A list of accommodation suggestions.'),
   budgetBreakdown: BudgetBreakdownSchema.describe('An estimated breakdown of the trip costs.'),
+  weather: WeatherInfoSchema.optional().describe('The weather forecast for the travel dates and destination.'),
+  destinationLocation: LocationSchema.describe('The coordinates of the main destination.'),
 });
 
 export type GeneratePersonalizedItineraryOutput = z.infer<
