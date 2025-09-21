@@ -194,14 +194,14 @@ export function ItineraryDisplay({
                 regenerate your itinerary.
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="flex flex-col gap-4">
               <Textarea
                 placeholder="e.g., 'More outdoor activities', 'Less museums, more cafes', 'A more relaxed pace on day 3'"
                 value={feedback}
                 onChange={(e) => setFeedback(e.target.value)}
                 rows={4}
               />
-              <Button onClick={handleRegenerateClick} disabled={isRegenerating}>
+              <Button onClick={handleRegenerateClick} disabled={isRegenerating} className="w-fit">
                 <Wand2 className="mr-2 h-4 w-4" />
                 {isRegenerating ? 'Regenerating...' : 'Regenerate Itinerary'}
               </Button>
@@ -220,7 +220,7 @@ export function ItineraryDisplay({
                       </CardTitle>
                   </CardHeader>
                   <CardContent>
-                      <div className="h-96 -mx-6 -mt-6">
+                      <div className="h-96">
                         <EmbeddedMap center={itinerary.destinationLocation} locations={mapLocations} />
                       </div>
                       <div className="space-y-4 pt-6">
@@ -258,16 +258,18 @@ export function ItineraryDisplay({
                             <Users className="h-5 w-5 text-primary" />
                             <span>{itinerary.formData.travelers} Traveler(s)</span>
                           </div>
-                          <div className="flex items-center gap-2">
-                            <Sparkles className="h-5 w-5 text-primary" />
-                            <div className="flex flex-wrap gap-2">
-                              {itinerary.formData.interests?.map((interest) => (
-                                <Badge key={interest} variant="secondary">
-                                  {interest}
-                                </Badge>
-                              ))}
+                          {itinerary.formData.interests && itinerary.formData.interests.length > 0 && (
+                            <div className="flex items-start gap-2">
+                                <Sparkles className="h-5 w-5 text-primary mt-1 flex-shrink-0" />
+                                <div className="flex flex-wrap gap-2">
+                                {itinerary.formData.interests?.map((interest) => (
+                                    <Badge key={interest} variant="secondary">
+                                    {interest}
+                                    </Badge>
+                                ))}
+                                </div>
                             </div>
-                          </div>
+                          )}
                           {itinerary.formData.spots &&
                             itinerary.formData.spots.length > 0 && (
                               <div className="flex items-start gap-2">
@@ -340,5 +342,3 @@ export function ItineraryDisplay({
     </div>
   );
 }
-
-    
