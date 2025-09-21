@@ -22,12 +22,18 @@ export function EmbeddedMap({ center, locations = [], zoom = 12 }: EmbeddedMapPr
     );
   }
 
-  const query = locations
-    .map(loc => `${loc.latitude},${loc.longitude}`)
-    .join('|');
+  let mapSrc: string;
 
-  const mapSrc = `https://www.google.com/maps/embed/v1/search?key=${apiKey}&q=${encodeURIComponent(query)}&center=${center.latitude},${center.longitude}&zoom=${zoom}`;
-
+  if (locations.length > 0) {
+    // Use search mode if there are locations to display as markers
+    const query = locations
+      .map(loc => `${loc.latitude},${loc.longitude}`)
+      .join('|');
+    mapSrc = `https://www.google.com/maps/embed/v1/search?key=${apiKey}&q=${encodeURIComponent(query)}&center=${center.latitude},${center.longitude}&zoom=${zoom}`;
+  } else {
+    // Default to view mode if no specific locations are provided
+    mapSrc = `https://www.google.com/maps/embed/v1/view?key=${apiKey}&center=${center.latitude},${center.longitude}&zoom=${zoom}`;
+  }
 
   return (
     <iframe
